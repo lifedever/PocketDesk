@@ -124,8 +124,33 @@
   .faq details[open] summary::after { content: "−"; }
   .faq p { color: var(--muted); margin-top: 10px; }
 
+  /* 下载 */
+  .btn[aria-disabled="true"] { background: #2a2d33; color: #a1a6ae; pointer-events: none; }
+  .download { max-width: 760px; margin-inline: auto; display: grid; gap: 18px; }
+  .dl-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 32px 30px; display: grid; gap: 18px; }
+  .dl-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .dl-row img { width: 64px; height: 64px; border-radius: 15px; }
+  .dl-row .info { flex: 1; min-width: 200px; }
+  .dl-row h3 { font-size: 22px; }
+  .dl-row p { color: var(--muted); font-size: 15px; margin-top: 2px; }
+  .first-open { border-top: 1px solid var(--line); padding-top: 16px; color: var(--muted); font-size: 15px; }
+  .first-open strong { color: var(--text); }
+  .cmd { display: flex; align-items: center; gap: 10px; margin-top: 10px; background: var(--bg-alt); border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 8px 14px; }
+  .cmd code { flex: 1; overflow-x: auto; white-space: nowrap; font: 14px/1.4 ui-monospace, "SF Mono", Menlo, monospace; color: var(--text); }
+  .copy { position: relative; }
+  .copy-button { min-inline-size: 64px; min-block-size: 32px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+  .copy-button:hover { border-color: var(--accent); }
+  .copy .tip { position: absolute; inset-block-end: calc(100% + 6px); inset-inline-end: 0; padding: 3px 9px; border-radius: 7px; background: var(--text); color: var(--bg); font-size: 13px; white-space: nowrap; opacity: 0; transition: opacity .15s; pointer-events: none; }
+  .copy-button:is([data-copied], [data-failed]) + .tip { opacity: 1; }
+  .phone-note { color: var(--muted); font-size: 15px; text-align: center; }
+  .sponsor { text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 32px 30px; }
+  .sponsor h3 { font-size: 22px; }
+  .sponsor p { color: var(--muted); margin-top: 8px; }
+  .sponsor .btn { margin-top: 18px; }
+
   footer { padding: 40px 0 56px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
   footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  footer nav { display: flex; gap: 20px; flex-wrap: wrap; }
 
   @media (max-width: 640px) {
     .nav nav { display: none; }
@@ -143,6 +168,8 @@
       <a href="#features">功能</a>
       <a href="#security">安全</a>
       <a href="#faq">常见问题</a>
+      <a href="#download">下载</a>
+      <a href="https://github.com/lifedever/PocketDesk">GitHub</a>
     </nav>
   </div>
 </header>
@@ -154,10 +181,10 @@
       <h1>用手机，操作你的电脑</h1>
       <p class="lead">在沙发上、在外面，打开手机就能操作自己的电脑，和坐在电脑前一样顺手。</p>
       <div class="actions">
-        <a class="btn primary" href="#features">了解功能</a>
-        <a class="btn ghost" href="#scenes">使用场景</a>
+        <a class="btn primary" href="#download" data-download aria-disabled="true">即将开放下载</a>
+        <a class="btn ghost" href="#features">了解功能</a>
       </div>
-      <p class="meta">iPhone、iPad 控制 Mac · 局域网直连，在外面经 Tailscale 连接</p>
+      <p class="meta"><span data-version hidden></span>iPhone、iPad 控制 Mac · 局域网直连，在外面经 Tailscale 连接</p>
       <div class="stage">
         <iframe src="demo.html" title="PocketDesk 操作演示：轻点、放大、长按放大镜、选择文字、整段输入、在外面连接" width="1600" height="900"></iframe>
       </div>
@@ -337,6 +364,40 @@
     </div>
   </section>
 
+  <section class="block" id="download">
+    <div class="wrap">
+      <div class="head"><div class="kicker">下载</div><h2>装到你的电脑上</h2></div>
+      <div class="download">
+        <article class="dl-card">
+          <div class="dl-row">
+            <img src="assets/icon-256.png" alt="" width="64" height="64">
+            <div class="info">
+              <h3>PocketDesk for Mac</h3>
+              <p data-dl-meta>Apple 芯片 · macOS 14 及以上</p>
+            </div>
+            <a class="btn primary" href="#download" data-download aria-disabled="true">即将开放下载</a>
+          </div>
+          <div class="first-open">
+            <strong>第一次打开被拦住？</strong>PocketDesk 还没有经过 Apple 公证，系统会拦一下。在「终端」里运行下面这行，或者打开「系统设置 → 隐私与安全性」，在下面找到 PocketDesk，点「仍要打开」。
+            <div class="cmd">
+              <code id="first-open-cmd">xattr -cr /Applications/PocketDesk.app</code>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="first-open-cmd">拷贝</button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+          </div>
+        </article>
+        <p class="phone-note">iPhone、iPad 版还没上架 App Store。</p>
+        <article class="sponsor">
+          <h3>喜欢 PocketDesk？</h3>
+          <p>PocketDesk 由独立开发者维护，你的支持能让更新一直做下去。</p>
+          <a class="btn primary" href="https://www.lifedever.com">赞助</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <section class="block alt" id="faq">
     <div class="wrap">
       <div class="head"><div class="kicker">常见问题</div><h2>你可能想知道</h2></div>
@@ -353,9 +414,77 @@
 
 <footer>
   <div class="wrap">
-    <span>© 2026 PocketDesk</span>
-    <span>作者 <a href="https://www.lifedever.com">lifedever</a></span>
+    <span>© 2026 PocketDesk · 作者 <a href="https://www.lifedever.com">lifedever</a></span>
+    <nav aria-label="其他链接">
+      <a href="https://github.com/lifedever/PocketDesk">GitHub</a>
+      <a href="https://github.com/lifedever/PocketDesk/issues">反馈问题</a>
+      <a href="https://www.lifedever.com">赞助</a>
+    </nav>
   </div>
 </footer>
+<script>
+  // 下载：读 latest.json（和电脑端检查更新同一个文件）。还没发过版时按钮保持「即将开放下载」
+  fetch(`latest.json?t=${Date.now()}`, { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((info) => {
+      const entry = info?.checksums?.arm64 ?? (info?.downloads?.arm64 ? { url: info.downloads.arm64 } : null);
+      if (!entry?.url) return;
+      const mb = entry.size ? ` · ${(entry.size / 1048576).toFixed(1)} MB` : "";
+      for (const a of document.querySelectorAll("[data-download]")) {
+        a.href = entry.url;
+        a.removeAttribute("aria-disabled");
+        a.textContent = `下载 Mac 版 ${info.version}`;
+      }
+      const version = document.querySelector("[data-version]");
+      version.textContent = `版本 ${info.version} · `;
+      version.hidden = false;
+      document.querySelector("[data-dl-meta]").textContent = `版本 ${info.version}${mb} · Apple 芯片 · macOS 14 及以上`;
+    })
+    .catch(() => {});
+
+  // 拷贝首次打开的命令（Invoker Commands；不支持的浏览器用点击兜底，只走一条）
+  const timers = new WeakMap();
+  let lastMessage = "";
+  function report(button, ok) {
+    const tip = button.nextElementSibling;
+    clearTimeout(timers.get(button));
+    button.removeAttribute("data-copied");
+    button.removeAttribute("data-failed");
+    let message = ok ? "已拷贝" : "拷贝失败";
+    if (message === lastMessage) message += "\u00A0";
+    lastMessage = message;
+    tip.textContent = "";
+    void button.offsetWidth;
+    button.setAttribute(ok ? "data-copied" : "data-failed", "");
+    requestAnimationFrame(() => (tip.textContent = message));
+    timers.set(button, setTimeout(() => {
+      button.removeAttribute("data-copied");
+      button.removeAttribute("data-failed");
+      tip.textContent = "";
+    }, 2000));
+  }
+  async function copy(button, target) {
+    const text = target.innerText.trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      report(button, true);
+    } catch {
+      report(button, false);
+    }
+  }
+  if ("CommandEvent" in window) {
+    document.addEventListener("command", (event) => {
+      if (event.command === "--copy") copy(event.source, event.target);
+    }, true);
+  } else {
+    document.addEventListener("click", (event) => {
+      if (event.defaultPrevented) return;
+      const button = event.target.closest('button[command="--copy"]');
+      const target = button && document.getElementById(button.getAttribute("commandfor"));
+      if (target) copy(button, target);
+    });
+  }
+</script>
 </body>
 </html>
