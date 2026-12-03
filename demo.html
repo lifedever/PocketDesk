@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>PocketDesk 演示</title>
+<!--
+  官网首屏的演示动画（也录成 MP4 给闲鱼用）：左边电脑、右边手机，手机上的操作电脑上同步出现。
+  舞台 1600×900，按容器宽度等比缩放。?record=1：只播一遍、不循环（录视频用）。
+  手机界面照真实 App 画的（参考 marketing/shots/），电脑画面是 marketing/desktop.html 那张演示桌面。不用渐变色
+-->
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: #0b0d10; overflow: hidden; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+  .stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
+
+  /* 电脑 */
+  .mac { position: absolute; left: 70px; top: 60px; width: 1036px; height: 688px; background: #1b1c1f; border-radius: 22px;
+         box-shadow: 0 0 0 2px #3a3b3f, 0 40px 80px rgba(0,0,0,0.55); }
+  .mac .screen { position: absolute; left: 18px; top: 18px; width: 1000px; height: 650px; overflow: hidden; border-radius: 6px; background: #3d5a73; }
+  .mac-base { position: absolute; left: 20px; top: 748px; width: 1136px; height: 22px; background: #c9cbcf; border-radius: 0 0 26px 26px; }
+  .mac-base::before { content: ""; position: absolute; left: 50%; top: 0; width: 160px; height: 9px; margin-left: -80px; background: #a9abb0; border-radius: 0 0 10px 10px; }
+  .mac .desk { transform: scale(0.66138); transform-origin: 0 0; }
+  .cursor { position: absolute; width: 22px; height: 30px; left: 0; top: 0; transition: transform 0.9s cubic-bezier(.4,0,.2,1); z-index: 20; pointer-events: none; }
+  .click { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.9); opacity: 0; z-index: 19; }
+  .click.on { animation: ring 0.5s ease-out; }
+  @keyframes ring { from { opacity: 1; transform: scale(0.4); } to { opacity: 0; transform: scale(1.4); } }
+
+  /* 演示桌面（两边各一份，内容同步） */
+  .desk { position: absolute; left: 0; top: 0; width: 1512px; height: 982px; background: #3d5a73; font: 13px/1.45 -apple-system, "PingFang SC", sans-serif; color: #1d1d1f; overflow: hidden; }
+  .desk .menubar { height: 25px; background: rgba(255,255,255,0.78); display: flex; align-items: center; gap: 18px; padding: 0 14px; }
+  .desk .menubar b { font-weight: 600; }
+  .desk .menubar .right { margin-left: auto; }
+  .desk .win { position: absolute; background: #fff; border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,0.35), 0 0 0 0.5px rgba(0,0,0,0.25); overflow: hidden; }
+  .desk .bar { height: 36px; display: flex; align-items: center; padding: 0 12px; gap: 8px; background: #f3f3f3; border-bottom: 1px solid #e2e2e2; }
+  .desk .dot { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .desk .r { background: #ff5f57; } .desk .y { background: #febc2e; } .desk .g { background: #28c840; }
+  .desk .title { flex: 1; text-align: center; font-weight: 600; color: #444; margin-right: 52px; }
+  .desk .doc { left: 90px; top: 70px; width: 760px; height: 620px; z-index: 2; }
+  .desk .doc .body { padding: 34px 56px; }
+  .desk .doc h1 { font-size: 26px; margin-bottom: 6px; display: inline-block; position: relative; }
+  .desk .doc h1 .sel { position: absolute; left: -2px; top: 2px; height: 34px; width: 0; background: #b3d4ff; z-index: -1; transition: width 1.4s linear; }
+  .desk .doc .meta { color: #888; margin-bottom: 22px; }
+  .desk .doc h2 { font-size: 16px; margin: 20px 0 8px; }
+  .desk .doc li { font-size: 14px; color: #333; }
+  .desk .doc ul { padding-left: 20px; }
+  .desk .kpi { display: flex; gap: 14px; margin: 18px 0 6px; }
+  .desk .kpi div { flex: 1; border: 1px solid #e6e6e6; border-radius: 8px; padding: 12px 14px; }
+  .desk .kpi b { display: block; font-size: 22px; }
+  .desk .kpi span { color: #888; font-size: 12px; }
+  .desk .bars { display: flex; align-items: flex-end; gap: 10px; height: 90px; margin-top: 12px; }
+  .desk .bars i { flex: 1; background: #4a7fb5; border-radius: 3px 3px 0 0; }
+  .desk .term { left: 700px; top: 330px; width: 720px; height: 470px; background: #1e1e1e; z-index: 1; }
+  .desk[data-front="term"] .term { z-index: 3; }
+  .desk .term .bar { background: #2b2b2b; border-color: #111; }
+  .desk .term .title { color: #bbb; }
+  .desk .term pre { padding: 16px 18px; color: #d6d6d6; font: 13px/1.6 ui-monospace, Menlo, monospace; white-space: pre-wrap; }
+  .desk .ok { color: #5fd068; } .desk .dim { color: #8a8a8a; } .desk .cy { color: #6cc4e8; }
+  .desk .caret { background: #d6d6d6; color: transparent; }
+  .desk .dock { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; gap: 10px; padding: 8px 12px; background: rgba(255,255,255,0.35); border-radius: 18px; }
+  .desk .dock i { width: 52px; height: 52px; border-radius: 12px; display: block; }
+
+  /* 手机 */
+  .phone { position: absolute; left: 1210px; top: 90px; width: 320px; height: 680px; background: #111214; border-radius: 54px;
+           box-shadow: 0 0 0 2px #4a4b50, 0 0 0 9px #1c1d20, 0 40px 80px rgba(0,0,0,0.6); }
+  .phone .screen { position: absolute; left: 12px; top: 12px; width: 296px; height: 656px; border-radius: 44px; overflow: hidden; background: #000; color: #fff; }
+  .island { position: absolute; left: 50%; top: 10px; width: 92px; height: 26px; margin-left: -46px; background: #000; border-radius: 13px; z-index: 30; }
+  .status { position: absolute; left: 0; right: 0; top: 0; height: 44px; z-index: 6; background: #000; display: flex; align-items: center; justify-content: space-between; padding: 6px 26px 0; font-size: 13px; font-weight: 600; }
+  .status .icons { display: flex; gap: 5px; align-items: center; }
+  .status .bat { width: 22px; height: 11px; border-radius: 3px; background: #fff; }
+  .head { position: absolute; left: 0; right: 0; top: 46px; height: 44px; z-index: 6; display: flex; align-items: center; padding: 0 12px; gap: 8px; }
+  .head .back { font-size: 20px; width: 16px; }
+  .head .t { flex: 1; min-width: 0; }
+  .head .t b { display: block; font-size: 14px; }
+  .head .t span { display: block; font-size: 10px; color: #9a9aa0; white-space: nowrap; }
+  .head .t span i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #34c759; margin-right: 4px; vertical-align: 1px; }
+  .head .btn { width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,0.12); display: grid; place-items: center; }
+  .head .btn svg { width: 14px; height: 14px; }
+  .menu { position: absolute; left: 10px; right: 10px; top: 96px; height: 26px; border-radius: 13px; background: rgba(120,120,128,0.36); display: flex; align-items: center; gap: 11px; padding: 0 12px; font-size: 10.5px; white-space: nowrap; overflow: hidden; z-index: 5; }
+  .menu b { font-weight: 600; }
+  .pic { position: absolute; left: 0; top: 0; width: 296px; height: 193px; overflow: hidden; transform-origin: 0 0; transition: transform 0.6s cubic-bezier(.3,0,.2,1); }
+  .pic .desk { transform: scale(0.19577); transform-origin: 0 0; }
+  .bottom { position: absolute; left: 10px; right: 10px; bottom: 22px; height: 34px; z-index: 6; display: flex; gap: 6px; align-items: center; transition: opacity 0.3s; }
+  .bottom .c { width: 34px; height: 34px; border-radius: 50%; background: rgba(120,120,128,0.36); display: grid; place-items: center; font-size: 16px; flex: none; }
+  .bottom .keys { flex: 1; height: 34px; border-radius: 17px; background: rgba(120,120,128,0.36); display: flex; align-items: center; justify-content: space-around; font-size: 11px; padding: 0 6px; }
+  .finger { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: rgba(255,255,255,0.45); border: 2px solid rgba(255,255,255,0.85);
+            opacity: 0; transition: left 0.8s cubic-bezier(.4,0,.2,1), top 0.8s cubic-bezier(.4,0,.2,1), opacity 0.25s, transform 0.2s; z-index: 25; }
+  .finger.on { opacity: 1; }
+  .finger.press { transform: scale(0.8); }
+  .loupe { position: absolute; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; overflow: hidden; border: 3px solid #fff; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+           opacity: 0; transform: scale(0.6); transition: opacity 0.25s, transform 0.25s; z-index: 24; background: #3d5a73; }
+  .loupe.on { opacity: 1; transform: scale(1); }
+  .loupe .desk { transform-origin: 0 0; }
+  .pin { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: rgba(10,132,255,0.28); opacity: 0; transition: opacity 0.2s, left 1.4s linear; z-index: 23; }
+  .pin::after { content: ""; position: absolute; left: 6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: #0a84ff; border: 1.5px solid #fff; }
+  .pin.on { opacity: 1; }
+  .bubble { position: absolute; transform: translate(-50%, -100%); background: rgba(40,40,44,0.96); border-radius: 9px; display: flex; font-size: 11px; opacity: 0; transition: opacity 0.2s; z-index: 26; white-space: nowrap; }
+  .bubble span { padding: 7px 11px; }
+  .bubble span + span { border-left: 0.5px solid rgba(255,255,255,0.2); }
+  .bubble.on { opacity: 1; }
+  .toast { position: absolute; left: 50%; bottom: 74px; transform: translate(-50%, 8px); background: rgba(44,44,48,0.96); padding: 8px 14px; border-radius: 18px; font-size: 11.5px; opacity: 0; transition: opacity 0.25s, transform 0.25s; white-space: nowrap; z-index: 27; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .kb { position: absolute; left: 0; right: 0; bottom: 0; height: 236px; background: #2c2c2e; transform: translateY(100%); transition: transform 0.35s cubic-bezier(.3,0,.2,1); z-index: 21; padding: 8px 4px 0; }
+  .kb.on { transform: none; }
+  .kb .row { display: flex; gap: 5px; justify-content: center; margin-bottom: 9px; }
+  .kb .row i { width: 24px; height: 36px; border-radius: 5px; background: #6b6b6f; display: block; }
+  .kb .row i.w { width: 140px; } .kb .row i.m { width: 36px; background: #48484c; }
+  .compose { position: absolute; left: 8px; right: 8px; bottom: 244px; height: 34px; display: flex; gap: 6px; align-items: center; z-index: 22; opacity: 0; transition: opacity 0.25s; }
+  .compose.on { opacity: 1; }
+  .compose .field { flex: 1; height: 34px; border-radius: 17px; background: rgba(120,120,128,0.42); display: flex; align-items: center; padding: 0 6px 0 12px; font-size: 12px; }
+  .compose .field .txt { flex: 1; white-space: nowrap; overflow: hidden; }
+  .compose .field .ph { color: #8e8e93; }
+  .compose .send { width: 24px; height: 24px; border-radius: 50%; background: #0a84ff; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+  .compose .c { width: 34px; height: 34px; border-radius: 50%; background: rgba(120,120,128,0.42); display: grid; place-items: center; font-size: 16px; }
+
+  .finger2 { z-index: 25; }
+  .cell { font-size: 11px; font-weight: 700; display: none; }
+  .phone.cell-on .cell { display: inline; }
+  .phone.cell-on .wifi { display: none; }
+  .card { position: absolute; inset: 0; background: #0b0d10; display: grid; place-content: center; text-align: center; color: #fff; opacity: 0; transition: opacity 0.6s; z-index: 50; pointer-events: none; }
+  .card.on { opacity: 1; }
+  .card h1 { font-size: 96px; letter-spacing: -0.02em; }
+  .card p { font-size: 34px; color: #b4b8c0; margin-top: 18px; }
+  .card small { font-size: 22px; color: #7c818b; margin-top: 40px; display: block; }
+  /* 字幕 */
+  .caption { position: absolute; left: 0; right: 0; top: 800px; text-align: center; color: #fff; font-size: 36px; font-weight: 700; letter-spacing: 0.02em; opacity: 0; transition: opacity 0.4s; }
+  .caption.on { opacity: 1; }
+  .steps { position: absolute; left: 0; right: 0; top: 858px; display: flex; justify-content: center; gap: 8px; }
+  .steps i { width: 28px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.22); transition: background 0.3s; }
+  .steps i.on { background: #fff; }
+  /* 竖屏（手机上看官网）：电脑在上、手机在下，舞台 900×1600 */
+  .stage.portrait { width: 900px; height: 1600px; }
+  .portrait .mac { left: 50px; top: 60px; transform: scale(0.77); transform-origin: 0 0; }
+  .portrait .mac-base { left: 11px; top: 590px; transform: scale(0.77); transform-origin: 0 0; }
+  .portrait .phone { left: 290px; top: 700px; }
+  .portrait .caption { top: 1440px; font-size: 44px; }
+  .portrait .steps { top: 1510px; }
+  @media (prefers-reduced-motion: reduce) { .cursor, .finger, .pin, .pic, .kb { transition: none; } }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="mac"><div class="screen" id="macScreen"></div></div>
+  <div class="mac-base"></div>
+  <div class="phone" id="phoneFrame"><div class="screen" id="phone">
+    <div class="island"></div>
+    <div class="status"><span>9:41</span><span class="icons"><span class="cell">5G</span><svg class="wifi" width="15" height="11" viewBox="0 0 15 11" fill="#fff"><path d="M7.5 2.2c2.1 0 4 .8 5.5 2.1l1.2-1.3C12.4 1.3 10 .4 7.5.4S2.6 1.3.8 3l1.2 1.3c1.5-1.3 3.4-2.1 5.5-2.1zm0 3.2c1.2 0 2.3.4 3.2 1.2l1.2-1.3c-1.2-1-2.8-1.7-4.4-1.7s-3.2.6-4.4 1.7l1.2 1.3c.9-.8 2-1.2 3.2-1.2zm0 3.2c-.4 0-.8.2-1.1.4l1.1 1.2 1.1-1.2c-.3-.3-.7-.4-1.1-.4z"/></svg><svg width="16" height="10" viewBox="0 0 16 10" fill="#fff"><rect x="0" y="6" width="3" height="4" rx="1"/><rect x="4.3" y="4" width="3" height="6" rx="1"/><rect x="8.6" y="2" width="3" height="8" rx="1"/><rect x="12.9" y="0" width="3" height="10" rx="1"/></svg><span class="bat"></span></span></div>
+    <div class="head">
+      <span class="back">‹</span>
+      <div class="t"><b>MacBook Pro</b><span><i></i><em id="route" style="font-style:normal">局域网</em> · 3 ms · 60 帧 · 1.85 MB/s</span></div>
+      <span class="btn"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6"><rect x="2" y="3" width="12" height="9" rx="2"/><path d="M5 14h6"/></svg></span>
+      <span class="btn"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg></span>
+      <span class="btn"><svg viewBox="0 0 16 16" fill="#fff"><circle cx="3.5" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="12.5" cy="8" r="1.4"/></svg></span>
+    </div>
+    <div class="menu"><b>文稿</b><span>文件</span><span>编辑</span><span>格式</span><span>显示</span><span>窗口</span><span>帮助</span></div>
+    <div class="pic" id="pic"></div>
+    <div class="bottom" id="bottom"><span class="c">＋</span><span class="keys"><span>esc</span><span>tab</span><span>⌃</span><span>⌘</span><span>⌥</span><span>⇧</span></span><span class="c">⌨</span><span class="c">●</span></div>
+    <div class="compose" id="compose"><span class="c">＋</span><span class="field"><span class="txt" id="typed"><span class="ph">写好后一次发送</span></span><span class="send">↑</span></span><span class="c">⌄</span></div>
+    <div class="kb" id="kb">
+      <div class="row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="row"><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i></div>
+      <div class="row"><i class="m"></i><i class="m"></i><i class="w"></i><i class="m"></i></div>
+    </div>
+    <div class="loupe" id="loupe"></div>
+    <div class="pin" id="pin"></div>
+    <div class="bubble" id="bubble"></div>
+    <div class="finger" id="finger"></div>
+    <div class="finger finger2" id="finger2"></div>
+    <div class="toast" id="toast"></div>
+  </div></div>
+  <div class="caption" id="caption"></div>
+  <div class="steps" id="steps"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="card" id="card"><div><h1>PocketDesk</h1><p>用手机，操作你的电脑</p><small id="cardUrl"></small></div></div>
+</div>
+
+<template id="deskTpl">
+  <div class="desk" data-front="doc">
+    <div class="menubar"><b>文稿</b><span>文件</span><span>编辑</span><span>格式</span><span>显示</span><span>窗口</span><span>帮助</span><span class="right">周三 14:32</span></div>
+    <div class="win doc">
+      <div class="bar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><div class="title">季度复盘</div></div>
+      <div class="body">
+        <h1><span class="sel"></span>第四季度复盘</h1>
+        <div class="meta">产品组 · 12 月 3 日</div>
+        <div class="kpi"><div><b>18.6 万</b><span>活跃用户</span></div><div><b>+24%</b><span>环比增长</span></div><div><b>4.8</b><span>平均评分</span></div></div>
+        <div class="bars"><i style="height:38%"></i><i style="height:52%"></i><i style="height:47%"></i><i style="height:63%"></i><i style="height:71%"></i><i style="height:86%"></i></div>
+        <h2>下季度重点</h2>
+        <ul><li>新版引导上线，首周留存目标 45%</li><li>完成离线模式和多设备同步</li><li>客服响应时间缩短到 2 小时以内</li></ul>
+      </div>
+    </div>
+    <div class="win term">
+      <div class="bar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><div class="title">终端 — build</div></div>
+      <pre></pre>
+    </div>
+    <div class="dock"><i style="background:#2f80ed"></i><i style="background:#27ae60"></i><i style="background:#f2994a"></i><i style="background:#eb5757"></i><i style="background:#9b9b9b"></i><i style="background:#56ccf2"></i><i style="background:#333"></i></div>
+  </div>
+</template>
+
+<script>
+  // 舞台按窗口等比缩放
+  const stage = document.getElementById('stage');
+  const fit = () => {
+    const portrait = innerHeight > innerWidth;
+    stage.classList.toggle('portrait', portrait);
+    const [w, h] = portrait ? [900, 1600] : [1600, 900];
+    const s = Math.min(innerWidth / w, innerHeight / h);
+    stage.style.transform = `translate(${(innerWidth - w * s) / 2}px, ${(innerHeight - h * s) / 2}px) scale(${s})`;
+  };
+  addEventListener('resize', fit); fit();
+
+  // 三份演示桌面：电脑屏幕、手机画面、放大镜
+  const tpl = document.getElementById('deskTpl');
+  const make = (parent) => { const d = tpl.content.firstElementChild.cloneNode(true); parent.appendChild(d); return d; };
+  const macDesk = make(document.getElementById('macScreen'));
+  const pic = document.getElementById('pic');
+  const phoneDesk = make(pic);
+  const loupe = document.getElementById('loupe');
+  const loupeDesk = make(loupe);
+  const desks = [macDesk, phoneDesk, loupeDesk];
+  const all = (sel, fn) => desks.forEach(d => d.querySelectorAll(sel).forEach(fn));
+
+  // 坐标：演示桌面（1512×982）→ 手机屏幕、电脑屏幕
+  const PS = 296 / 1512, PIC_TOP = 270;
+  // 手机画面的缩放和位置（真实 App 双指捏合放大，同样的效果）
+  let view = { z: 1, tx: 0, ty: PIC_TOP };
+  const setView = (z, tx, ty) => { view = { z, tx, ty }; pic.style.transform = `translate(${tx}px, ${ty}px) scale(${z})`; };
+  const toPhone = (x, y) => [view.tx + x * PS * view.z, view.ty + y * PS * view.z];
+  // 以演示桌面上的 (x, y) 为中心放大到 z 倍，这一点在手机上的位置不变
+  const zoomAt = (x, y, z) => { const [px, py] = toPhone(x, y); setView(z, Math.min(0, px - x * PS * z), py - y * PS * z); };
+  const MS = 1000 / 1512;
+  const cursor = document.createElement('div');
+  cursor.className = 'cursor';
+  cursor.innerHTML = '<svg viewBox="0 0 22 30" width="22" height="30"><path d="M2 2 L2 24 L8 18.5 L12.2 27.5 L16 25.8 L11.8 17 L19.5 17 Z" fill="#000" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  const click = document.createElement('div'); click.className = 'click';
+  document.getElementById('macScreen').append(cursor, click);
+  const moveCursor = (x, y) => { cursor.style.transform = `translate(${x * MS - 2}px, ${y * MS - 2}px)`; click.style.left = x * MS + 'px'; click.style.top = y * MS + 'px'; };
+  const clickAt = () => { click.classList.remove('on'); void click.offsetWidth; click.classList.add('on'); };
+
+  const $ = (id) => document.getElementById(id);
+  const finger = $('finger'), pin = $('pin'), bubble = $('bubble'), toast = $('toast'), caption = $('caption');
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+  const setFinger = (x, y) => { const [px, py] = toPhone(x, y); finger.style.left = px + 'px'; finger.style.top = py + 'px'; };
+  const say = async (n, text) => {
+    caption.classList.remove('on'); await sleep(250);
+    caption.textContent = text; caption.classList.add('on');
+    document.querySelectorAll('#steps i').forEach((s, i) => s.classList.toggle('on', i === n));
+  };
+  const showToast = async (text) => { toast.textContent = text; toast.classList.add('on'); await sleep(1600); toast.classList.remove('on'); };
+  const termPrompt = '<span class="cy">~/project</span> $ ';
+  const setTerm = (html) => all('.term pre', p => p.innerHTML = html);
+  const baseTerm = termPrompt + 'npm run build\n\n<span class="dim">&gt; vite build</span>\n\n<span class="ok">✓</span> 1,284 个模块已转换\n<span class="ok">✓ 构建完成，用时 6.42 秒</span>\n\n';
+
+  function reset() {
+    desks.forEach(d => d.dataset.front = 'doc');
+    all('.sel', s => { s.style.transition = 'none'; s.style.width = '0'; void s.offsetWidth; s.style.transition = ''; });
+    setTerm(baseTerm + termPrompt + '<span class="caret">_</span>');
+    $('route').textContent = '局域网';
+    $('typed').innerHTML = '<span class="ph">写好后一次发送</span>';
+    [finger, pin, bubble, toast, loupe, $('kb'), $('compose')].forEach(e => e.classList.remove('on'));
+    $('bottom').style.opacity = 1;
+    setView(1, 0, PIC_TOP);
+    $('phoneFrame').classList.remove('cell-on');
+    moveCursor(520, 520);
+  }
+
+  // 放大镜：显示手指下那一块（放大到手机画面的 3 倍）
+  function aimLoupe(x, y) {
+    const [px, py] = toPhone(x, y);
+    loupe.style.left = Math.min(236, Math.max(60, px)) + 'px';
+    loupe.style.top = (py - 80) + 'px';
+    const z = PS * view.z * 1.7;
+    loupeDesk.style.transform = `translate(${56 - x * z}px, ${56 - y * z}px) scale(${z})`;
+  }
+
+  async function play() {
+    reset();
+    await sleep(600);
+
+    // 1 轻点就是单击：点终端，电脑上的终端到最前
+    await say(0, '轻点，就是单击');
+    setFinger(1050, 640); finger.classList.add('on');
+    moveCursor(1050, 640);
+    await sleep(950);
+    finger.classList.add('press'); clickAt();
+    desks.forEach(d => d.dataset.front = 'term');
+    await sleep(220); finger.classList.remove('press');
+    await sleep(1200);
+
+    // 2 双指捏合：放大看清文档
+    await say(1, '双指捏合，放大看清');
+    desks.forEach(d => d.dataset.front = 'doc');
+    moveCursor(300, 200); clickAt();
+    const f2 = $('finger2');
+    const pinchAt = (gap) => { const px = 130, py = 310; finger.style.left = (px - gap) + 'px'; finger.style.top = (py + gap * 0.4) + 'px'; f2.style.left = (px + gap) + 'px'; f2.style.top = (py - gap * 0.4) + 'px'; };
+    pinchAt(16); finger.classList.add('on'); f2.classList.add('on');
+    await sleep(500);
+    pinchAt(70); setView(2.2, -33, 229);   // 标题落在屏幕中间偏左
+    await sleep(1000);
+    finger.classList.remove('on'); f2.classList.remove('on');
+    await sleep(700);
+
+    // 3 长按放大镜：对准标题，松手留下蓝点
+    await say(2, '长按显示放大镜，对准再松手');
+    setFinger(150, 165); finger.classList.add('on');
+    moveCursor(150, 165);
+    await sleep(900);
+    finger.classList.add('press'); aimLoupe(150, 165); loupe.classList.add('on');
+    for (let x = 150; x <= 160; x += 2) { aimLoupe(x, 165); await sleep(90); }
+    await sleep(700);
+    loupe.classList.remove('on'); finger.classList.remove('press', 'on');
+    const [dx, dy] = toPhone(160, 165);
+    pin.style.left = dx + 'px'; pin.style.top = dy + 'px'; pin.classList.add('on');
+    bubble.innerHTML = '<span>右键</span>'; bubble.style.left = dx + 'px'; bubble.style.top = (dy - 16) + 'px'; bubble.classList.add('on');
+    await sleep(1500);
+
+    // 4 拖蓝点选择文字，弹出拷贝
+    await say(3, '拖移蓝点，选择文字');
+    bubble.classList.remove('on');
+    setFinger(160, 165); finger.classList.add('on'); await sleep(450);
+    all('.sel', s => s.style.width = '330px');
+    const [ex] = toPhone(470, 165);
+    pin.style.left = ex + 'px'; finger.style.transition = 'left 1.4s linear, opacity 0.25s'; finger.style.left = ex + 'px';
+    moveCursor(470, 165);
+    await sleep(1500);
+    finger.classList.remove('on'); finger.style.transition = '';
+    bubble.innerHTML = '<span>拷贝</span><span>剪切</span><span>右键</span>'; bubble.style.left = ((dx + ex) / 2) + 'px'; bubble.classList.add('on');
+    await sleep(1100);
+    bubble.classList.remove('on'); pin.classList.remove('on');
+    await showToast('已拷贝电脑的剪贴板');
+
+    // 5 输入框：写好整段，一次发送到终端；画面缩回、让开键盘
+    await say(4, '写好整段，一次发送');
+    all('.sel', s => s.style.width = '0');
+    setView(1, 0, PIC_TOP);   // 缩回原大小
+    await sleep(700);
+    setFinger(1050, 700); finger.classList.add('on'); moveCursor(1050, 700);
+    await sleep(850);
+    finger.classList.add('press'); clickAt(); desks.forEach(d => d.dataset.front = 'term');
+    await sleep(220); finger.classList.remove('press');
+    finger.style.left = '238px'; finger.style.top = '617px';   // 去点键盘按钮
+    await sleep(850);
+    finger.classList.add('press'); await sleep(200); finger.classList.remove('press', 'on');
+    $('bottom').style.opacity = 0; $('kb').classList.add('on'); $('compose').classList.add('on');
+    setView(1, 0, PIC_TOP - 120);
+    await sleep(500);
+    const cmd = 'npm run deploy';
+    for (let i = 1; i <= cmd.length; i++) { $('typed').textContent = cmd.slice(0, i); await sleep(70); }
+    await sleep(500);
+    $('typed').innerHTML = '<span class="ph">写好后一次发送</span>';
+    setTerm(baseTerm + termPrompt + 'npm run deploy\n<span class="dim">正在上传 dist/ …</span>\n');
+    await sleep(900);
+    setTerm(baseTerm + termPrompt + 'npm run deploy\n<span class="dim">正在上传 dist/ …</span>\n<span class="ok">✓ 已部署</span>\n\n' + termPrompt + '<span class="caret">_</span>');
+    await sleep(1200);
+    $('kb').classList.remove('on'); $('compose').classList.remove('on'); $('bottom').style.opacity = 1; setView(1, 0, PIC_TOP);
+    await sleep(500);
+
+    // 6 不在家：Wi-Fi 换成蜂窝，切到 Tailscale
+    await say(5, '不在家，也能连回电脑');
+    await sleep(600);
+    $('phoneFrame').classList.add('cell-on');
+    await sleep(500);
+    $('route').textContent = 'Tailscale';
+    await showToast('已切换到 Tailscale');
+    await sleep(1400);
+  }
+
+  const once = new URLSearchParams(location.search).has('record');
+  (async () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches && !once) { reset(); await say(0, '用手机操作你的电脑'); return; }
+    const card = $('card');
+    if (once) { card.classList.add('on'); await sleep(2200); card.classList.remove('on'); }   // 录视频：片头
+    do { await play(); } while (!once);
+    if (once) { $('cardUrl').textContent = 'lifedever.com/PocketDesk'; caption.classList.remove('on'); card.classList.add('on'); await sleep(3000); }
+    document.body.dataset.done = '1';
+  })();
+</script>
+</body>
+</html>
