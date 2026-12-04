@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- PocketDesk 演示桌面壁纸：层叠的远山，全部纯色（项目不用渐变）。官网占位和录演示视频时的演示屏共用这一张 -->
+  <rect width="1600" height="1000" fill="#dde6f3"/>
+  <circle cx="1170" cy="300" r="140" fill="#f4dcb2"/>
+  <path d="M0 560 C 260 470, 470 520, 700 470 C 930 420, 1150 470, 1600 400 L1600 1000 L0 1000 Z" fill="#c5d4ed"/>
+  <path d="M0 690 C 300 610, 560 700, 820 640 C 1080 580, 1320 650, 1600 600 L1600 1000 L0 1000 Z" fill="#9db7e3"/>
+  <path d="M0 840 C 320 760, 640 860, 960 800 C 1250 745, 1430 800, 1600 770 L1600 1000 L0 1000 Z" fill="#6a8fd8"/>
+</svg>

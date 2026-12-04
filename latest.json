@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "notes_zh": "- **新增** 内置 Tailscale：电脑上不用另装 Tailscale App，在设置中登录后，手机不在局域网时也能连接\n- **新增** 终端：在手机上使用这台电脑的命令行，断开后 10 分钟内回来可接着用\n- **新增** 检查更新：有新版本时发通知，不弹窗；手机上也可以更新电脑上的 PocketDesk\n- **新增** 远程结束后锁屏：手机断开 1 分钟后，电脑闲置时锁屏（在设置中开启）\n- **新增** 新设备配对成功时发通知\n- **新增** 英文界面：跟随系统语言\n- **新增** 多桌面：在手机的「窗口」面板中切换到其他桌面，包括全屏 App 所在的桌面\n- **优化** 设置页重新排版，Tailscale 放在最上面\n- **优化** 同一地址连续验证失败时，暂时拒绝它的连接",
+  "downloads": {
+    "arm64": "https://www.lifedever.com/PocketDesk/downloads/PocketDesk-0.2.0-arm64.dmg"
+  },
+  "checksums": {
+    "arm64": {
+      "url": "https://www.lifedever.com/PocketDesk/downloads/PocketDesk-0.2.0-arm64.dmg",
+      "size": 18768573,
+      "sha256": "a000c65e5b5aa4523ac5d1cfc302720f0dc1b6f6f749dfe794a2e860e94ab65b"
+    }
+  }
+}

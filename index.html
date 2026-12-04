@@ -3,488 +3,219 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>PocketDesk — 用手机，操作你的电脑</title>
-<meta name="description" content="PocketDesk 让你在手机上操作自己的电脑：长按放大镜点得准，整段输入打字快，在外面经 Tailscale 也能连回去。">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>PocketDesk — 用你的手机，管理你所有的电脑</title>
+<meta name="description" content="在 iPhone、iPad 上查看和操作自己的电脑：长按放大对准、整段输入、原生菜单、聚焦窗口、终端。在家走局域网直连，在外面经 Tailscale 连接。">
+<link rel="canonical" href="https://www.lifedever.com/PocketDesk/">
+<link rel="alternate" hreflang="zh-Hans" href="https://www.lifedever.com/PocketDesk/">
+<link rel="alternate" hreflang="en" href="https://www.lifedever.com/PocketDesk/en/">
+<link rel="alternate" hreflang="x-default" href="https://www.lifedever.com/PocketDesk/">
+<meta property="og:title" content="PocketDesk — 用你的手机，管理你所有的电脑">
+<meta property="og:description" content="在 iPhone、iPad 上查看和操作自己的电脑：长按放大对准、整段输入、原生菜单、聚焦窗口、终端。在家走局域网直连，在外面经 Tailscale 连接。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.lifedever.com/PocketDesk/">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<!--
-  PocketDesk 官网（2026-12-03 用户要的：照主流软件官网的样子，醒目、有质感）。发布到 www.lifedever.com/PocketDesk/
-  （公开仓库 lifedever/PocketDesk 的 GitHub Pages，前面是 Cloudflare）。场景的大前提：自己控制自己的设备。
-  只写已经做好的功能。不用渐变色；首屏深色，内容区跟随系统深浅色。首屏动画是 demo.html（也录成 MP4）
--->
-<style>
-  :root {
-    color-scheme: light dark;
-    --bg: light-dark(#ffffff, #0b0d10);
-    --bg-alt: light-dark(#f5f5f7, #131519);
-    --card: light-dark(#ffffff, #1a1d22);
-    --line: light-dark(#e6e7ea, #262a31);
-    --text: light-dark(#1d1d1f, #f2f3f5);
-    --muted: light-dark(#5f6368, #a1a6ae);
-    --accent: light-dark(#0a66d8, #3a8dff);
-    --green: #34c759;
-    --radius: 20px;
-    --wrap: 1120px;
-  }
-  * { box-sizing: border-box; margin: 0; }
-  html { scroll-behavior: smooth; }
-  body { background: var(--bg); color: var(--text); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
-  a { color: var(--accent); text-decoration: none; }
-  img { display: block; max-width: 100%; height: auto; }
-  .wrap { width: min(var(--wrap), 100% - 40px); margin-inline: auto; }
-
-  /* 顶栏 */
-  .nav { position: sticky; top: 0; z-index: 10; background: rgb(11 13 16 / 0.82); backdrop-filter: saturate(160%) blur(14px); border-bottom: 1px solid rgb(255 255 255 / 0.06); }
-  .nav .wrap { display: flex; align-items: center; gap: 28px; height: 60px; }
-  .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 650; font-size: 18px; }
-  .brand img { width: 30px; height: 30px; border-radius: 8px; }
-  .nav nav { margin-left: auto; display: flex; gap: 26px; font-size: 15px; }
-  .nav nav a { color: #c4c8cf; }
-  .nav nav a:hover { color: #fff; }
-
-  /* 首屏 */
-  .hero { background: #0b0d10; color: #f2f3f5; padding: clamp(56px, 8vw, 104px) 0 clamp(40px, 6vw, 72px); text-align: center; }
-  .hero .eyebrow { color: #3a8dff; font-weight: 600; font-size: 16px; letter-spacing: 0.04em; }
-  .hero h1 { font-size: clamp(2.5rem, 1.4rem + 4.4vw, 5rem); line-height: 1.12; letter-spacing: -0.02em; margin-top: 14px; font-weight: 750; }
-  .hero .lead { font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.3rem); color: #a1a6ae; max-width: 40em; margin: 22px auto 0; }
-  .hero .actions { display: flex; gap: 14px; justify-content: center; margin-top: 34px; flex-wrap: wrap; }
-  .btn { display: inline-flex; align-items: center; height: 48px; padding: 0 26px; border-radius: 24px; font-weight: 600; font-size: 16px; }
-  .btn.primary { background: #0a66d8; color: #fff; }
-  .btn.primary:hover { background: #0b5cc2; }
-  .btn.ghost { color: #f2f3f5; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25); }
-  .btn.ghost:hover { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5); }
-  .hero .meta { margin-top: 18px; font-size: 14px; color: #7c818b; }
-  .stage { margin-top: clamp(28px, 3.5vw, 44px); }
-  .stage iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 24px; background: #0b0d10; }
-
-  /* 通用区块 */
-  section.block { padding: clamp(64px, 9vw, 120px) 0; }
-  section.alt { background: var(--bg-alt); }
-  .head { text-align: center; max-width: 46em; margin: 0 auto clamp(36px, 5vw, 60px); }
-  .head .kicker { color: var(--accent); font-weight: 600; font-size: 15px; }
-  .head h2 { font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3rem); line-height: 1.2; letter-spacing: -0.015em; margin-top: 10px; }
-  .head p { color: var(--muted); font-size: 18px; margin-top: 14px; }
-
-  /* 场景 */
-  .scenes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
-  .scene { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 26px; }
-  .scene svg { width: 34px; height: 34px; color: var(--accent); }
-  .scene h3 { font-size: 20px; margin-top: 16px; }
-  .scene p { color: var(--muted); margin-top: 8px; font-size: 16px; }
-
-  /* 功能：一行文字一张图 */
-  .feature { display: grid; grid-template-columns: 1fr; gap: 36px; align-items: center; }
-  .feature + .feature { margin-top: clamp(64px, 9vw, 120px); }
-  @media (min-width: 860px) {
-    .feature { grid-template-columns: 1.05fr 1fr; gap: 72px; }
-    .feature.flip > .shot { order: -1; }
-  }
-  .feature .kicker { color: var(--accent); font-weight: 600; font-size: 15px; }
-  .feature h3 { font-size: clamp(1.7rem, 1.2rem + 1.8vw, 2.5rem); line-height: 1.22; letter-spacing: -0.01em; margin-top: 10px; }
-  .feature p { color: var(--muted); font-size: 18px; margin-top: 16px; }
-  .feature ul { list-style: none; padding: 0; margin-top: 22px; display: grid; gap: 12px; }
-  .feature li { display: flex; gap: 12px; font-size: 16.5px; }
-  .feature li::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-top: 0.62em; }
-  .shot { display: flex; justify-content: center; gap: 22px; }
-  .phone { width: min(300px, 46%); padding: 9px; background: #111214; border-radius: 46px; box-shadow: 0 0 0 1px #3a3b40, 0 30px 60px rgb(0 0 0 / 0.28); }
-  .phone img { border-radius: 38px; aspect-ratio: 660 / 1434; width: 100%; }
-  .wide { width: 100%; max-width: 640px; padding: 9px; background: #111214; border-radius: 34px; box-shadow: 0 0 0 1px #3a3b40, 0 30px 60px rgb(0 0 0 / 0.28); }
-  .wide img { border-radius: 26px; aspect-ratio: 1300 / 598; width: 100%; }
-
-  /* 更多功能 */
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
-  @media (min-width: 900px) { .grid { grid-template-columns: repeat(3, 1fr); } }
-  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px; }
-  .tile svg { width: 28px; height: 28px; color: var(--accent); }
-  .tile h3 { font-size: 18px; margin-top: 12px; }
-  .tile p { color: var(--muted); font-size: 15.5px; margin-top: 6px; }
-
-  /* 连接、安全 */
-  .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
-  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 32px 30px; }
-  .panel h3 { font-size: 22px; }
-  .panel p { color: var(--muted); margin-top: 10px; }
-  .panel ul { list-style: none; padding: 0; margin-top: 18px; display: grid; gap: 10px; }
-  .panel li { display: flex; gap: 10px; }
-  .panel li svg { flex: none; width: 20px; height: 20px; color: var(--green); margin-top: 0.2em; }
-
-  /* 三步开始 */
-  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; counter-reset: step; }
-  .step { padding: 28px 26px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); }
-  .step::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; }
-  .step h3 { font-size: 19px; margin-top: 16px; }
-  .step p { color: var(--muted); font-size: 16px; margin-top: 6px; }
-
-  /* 常见问题 */
-  .faq { max-width: 760px; margin-inline: auto; }
-  .faq details { border-bottom: 1px solid var(--line); padding: 20px 4px; }
-  .faq summary { cursor: pointer; font-size: 18px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
-  .faq summary::-webkit-details-marker { display: none; }
-  .faq summary::after { content: "+"; color: var(--muted); font-weight: 400; font-size: 22px; line-height: 1; }
-  .faq details[open] summary::after { content: "−"; }
-  .faq p { color: var(--muted); margin-top: 10px; }
-
-  /* 下载 */
-  .btn[aria-disabled="true"] { background: #2a2d33; color: #a1a6ae; pointer-events: none; }
-  .download { max-width: 760px; margin-inline: auto; display: grid; gap: 18px; }
-  .dl-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 32px 30px; display: grid; gap: 18px; }
-  .dl-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-  .dl-row img { width: 64px; height: 64px; border-radius: 15px; }
-  .dl-row .info { flex: 1; min-width: 200px; }
-  .dl-row h3 { font-size: 22px; }
-  .dl-row p { color: var(--muted); font-size: 15px; margin-top: 2px; }
-  .first-open { border-top: 1px solid var(--line); padding-top: 16px; color: var(--muted); font-size: 15px; }
-  .first-open strong { color: var(--text); }
-  .cmd { display: flex; align-items: center; gap: 10px; margin-top: 10px; background: var(--bg-alt); border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 8px 14px; }
-  .cmd code { flex: 1; overflow-x: auto; white-space: nowrap; font: 14px/1.4 ui-monospace, "SF Mono", Menlo, monospace; color: var(--text); }
-  .copy { position: relative; }
-  .copy-button { min-inline-size: 64px; min-block-size: 32px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
-  .copy-button:hover { border-color: var(--accent); }
-  .copy .tip { position: absolute; inset-block-end: calc(100% + 6px); inset-inline-end: 0; padding: 3px 9px; border-radius: 7px; background: var(--text); color: var(--bg); font-size: 13px; white-space: nowrap; opacity: 0; transition: opacity .15s; pointer-events: none; }
-  .copy-button:is([data-copied], [data-failed]) + .tip { opacity: 1; }
-  .phone-note { color: var(--muted); font-size: 15px; text-align: center; }
-  .sponsor { text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 32px 30px; }
-  .sponsor h3 { font-size: 22px; }
-  .sponsor p { color: var(--muted); margin-top: 8px; }
-  .sponsor .btn { margin-top: 18px; }
-
-  footer { padding: 40px 0 56px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
-  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  footer nav { display: flex; gap: 20px; flex-wrap: wrap; }
-
-  @media (max-width: 640px) {
-    .nav nav { display: none; }
-    .stage iframe { border-radius: 18px; aspect-ratio: 9 / 16; }   /* 演示动画换成竖向布局（demo.html 按比例自己切换） */
-  }
-</style>
+<link rel="stylesheet" href="assets/site.css">
+<script>
+  // 第一次来、系统语言不是中文：跳到英文页（只跳一次；手动切换过就按选的来）
+  try {
+    const chosen = localStorage.getItem('pd-lang');
+    const zh = (navigator.languages || [navigator.language]).some((l) => /^zh\b/i.test(l));
+    if (!chosen && !zh && !/bot|crawl|spider/i.test(navigator.userAgent)) location.replace('en/' + location.hash);
+  } catch {}
+</script>
+<script src="assets/site.js" defer></script>
 </head>
 <body>
 
 <header class="nav">
-  <div class="wrap">
-    <a class="brand" href="#top"><img src="assets/icon-256.png" alt="" width="30" height="30">PocketDesk</a>
-    <nav aria-label="页面导航">
-      <a href="#scenes">场景</a>
+  <div class="wrap nav-inner">
+    <a class="logo" href="#top"><img src="assets/icon-256.png" alt="" width="30" height="30"><span>PocketDesk</span></a>
+    <nav class="nav-links" aria-label="PocketDesk">
       <a href="#features">功能</a>
       <a href="#security">安全</a>
       <a href="#faq">常见问题</a>
-      <a href="#download">下载</a>
-      <a href="https://github.com/lifedever/PocketDesk">GitHub</a>
+      <a href="https://www.lifedever.com">赞助</a>
     </nav>
+    <div class="nav-right">
+      <a class="nav-lang" href="en/" hreflang="en" lang="en" data-lang-switch="en" aria-label="切换到英文"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>English</span></a>
+      <a class="nav-gh" href="https://github.com/lifedever/PocketDesk" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
+      <a class="btn btn-sm" href="#download">下载</a>
+    </div>
   </div>
 </header>
 
 <main id="top">
   <section class="hero">
-    <div class="wrap">
-      <div class="eyebrow">PocketDesk</div>
-      <h1>用手机，操作你的电脑</h1>
-      <p class="lead">在沙发上、在外面，打开手机就能操作自己的电脑，和坐在电脑前一样顺手。</p>
-      <div class="actions">
-        <a class="btn primary" href="#download" data-download aria-disabled="true">即将开放下载</a>
-        <a class="btn ghost" href="#features">了解功能</a>
+    <div class="wrap hero-text">
+      <span class="badge"><span class="badge-dot"></span>Mac + iPhone<span class="badge-version" data-version></span></span>
+      <h1>用你的手机，<br>管理你所有的电脑</h1>
+      <p class="hero-desc">在 iPhone、iPad 上查看和操作自己的电脑：点按、打字、收发文件、用终端。在家走局域网直连，在外面经 Tailscale 连接。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#download" data-download aria-disabled="true" data-label="下载 macOS 版"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>即将开放下载</span></a>
+        <a class="btn btn-ghost" href="#features">了解功能</a>
       </div>
-      <p class="meta"><span data-version hidden></span>iPhone、iPad 控制 Mac · 局域网直连，在外面经 Tailscale 连接</p>
+      <p class="req"><span>Apple 芯片 · macOS 14 及以上</span><i></i><span>iPhone、iPad 版还没上架 App Store</span></p>
+      <p class="wechat-tip" hidden>微信里无法下载安装包，轻点右上角「…」，在浏览器中打开这个页面。</p>
+    </div>
+    <div class="wrap">
       <div class="stage">
-        <iframe src="demo.html" title="PocketDesk 操作演示：轻点、放大、长按放大镜、选择文字、整段输入、在外面连接" width="1600" height="900"></iframe>
+        <div class="laptop"><div class="lid"><div class="screen"><img class="wall" src="assets/wallpaper.svg" alt="" loading="lazy"><span class="soon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>演示录屏即将上线</span></div></div><div class="base"></div></div>
+        <div class="phone"><div class="screen"><img class="wall" src="assets/wallpaper.svg" alt="" loading="lazy"></div></div>
+        
+      </div>
+    </div>
+    <div class="wrap">
+      <ul class="facts"><li><strong>局域网直连</strong><span>在家不经过服务器</span></li><li><strong>内置 Tailscale</strong><span>在外面也能连上</span></li><li><strong>60 帧</strong><span>画面流畅</span></li><li><strong>不用注册</strong><span>PocketDesk 没有账号</span></li></ul>
+    </div>
+  </section>
+
+  <section class="chapter" id="features">
+    <div class="wrap chapter-grid">
+      <div class="chapter-text">
+        <p class="eyebrow">精确操作</p>
+        <h2>长按放大，<br>对准了再松手</h2>
+        <p class="chapter-desc">手指会挡住要点的位置。长按显示放大镜，看着放大的画面对准，松手后留下一个蓝点。</p>
+        <ul class="points"><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span><div><strong>长按</strong><span>显示放大镜，松手后留下蓝点</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" opacity=".45"/></svg></span><div><strong>轻点蓝点</strong><span>在蓝点处单击；长按蓝点是右键</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M15 8l4 4-4 4"/><circle cx="5" cy="12" r="2.2" fill="currentColor"/></svg></span><div><strong>拖移蓝点</strong><span>选择文字、框选文件</span></div></li></ul>
+      </div>
+      <div class="panel tint-sky">
+        <div class="phone"><div class="screen"><img class="wall" src="assets/wallpaper.svg" alt="" loading="lazy"><span class="soon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>演示录屏即将上线</span></div></div>
+        
+      </div>
+    </div>
+  </section>
+  <section class="chapter flip" id="typing">
+    <div class="wrap chapter-grid">
+      <div class="chapter-text">
+        <p class="eyebrow">输入</p>
+        <h2>写好一整段，<br>一次发到电脑</h2>
+        <p class="chapter-desc">用手机上习惯的输入法写，写完整段粘贴到电脑。轻点电脑上的输入框，键盘自动弹出，画面跟随文字光标。</p>
+        <ul class="points"><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7.5 14h9"/></svg></span><div><strong>按键条</strong><span>esc、tab、⌃⌘⌥⇧，修饰键轻点两下锁定</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/></svg></span><div><strong>常用快捷键</strong><span>修饰键亮起时，显示这个组合的快捷键</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></span><div><strong>方向键圆点</strong><span>向一边拖移按一次，按住不放连续按</span></div></li></ul>
+      </div>
+      <div class="panel tint-sand">
+        <div class="phone"><div class="screen"><img class="wall" src="assets/wallpaper.svg" alt="" loading="lazy"><span class="soon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>演示录屏即将上线</span></div></div>
+        
+      </div>
+    </div>
+  </section>
+  <section class="chapter" id="desktop">
+    <div class="wrap chapter-grid">
+      <div class="chapter-text">
+        <p class="eyebrow">电脑的界面</p>
+        <h2>菜单、窗口、显示器，<br>都换成手机的方式</h2>
+        <p class="chapter-desc">小屏幕上点不准的地方，都换成手机上顺手的操作。</p>
+        <ul class="points"><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="18" height="17" rx="2"/><path d="M3 8h18M7 12h7M7 15.5h5"/></svg></span><div><strong>菜单栏</strong><span>当前 App 的菜单换成手机的原生菜单，快捷键、勾选状态都在</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg></span><div><strong>聚焦窗口</strong><span>只看一个窗口，按手机屏幕的比例铺满</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="13" height="9" rx="1.5"/><path d="M6 17h5M8.5 13v4"/><path d="M17.5 7.5H21a1 1 0 0 1 1 1V15a1 1 0 0 1-1 1h-3.5"/></svg></span><div><strong>多显示器、多桌面</strong><span>左右滑动切换显示器，包括全屏的 App</span></div></li></ul>
+      </div>
+      <div class="panel tint-sage">
+        <div class="phone"><div class="screen"><img class="wall" src="assets/wallpaper.svg" alt="" loading="lazy"><span class="soon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>演示录屏即将上线</span></div></div>
+        
+      </div>
+    </div>
+  </section>
+  <section class="chapter flip" id="terminal">
+    <div class="wrap chapter-grid">
+      <div class="chapter-text">
+        <p class="eyebrow">终端</p>
+        <h2>电脑的命令行，<br>在手机上直接用</h2>
+        <p class="chapter-desc">不用打开画面，直接运行命令，更省流量。</p>
+        <ul class="points"><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="m7 9 3 3-3 3M12.5 15H17"/></svg></span><div><strong>和平时一样的 shell</strong><span>读你的 .zshrc，从家目录开始</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span><div><strong>断开也不丢</strong><span>10 分钟内回来，接着上次的会话</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></svg></span><div><strong>深色、浅色</strong><span>两种外观，按键条和远程画面同一套</span></div></li></ul>
+      </div>
+      <div class="panel tint-sky">
+        <div class="phone"><div class="screen"><img class="wall" src="assets/wallpaper.svg" alt="" loading="lazy"><span class="soon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>演示录屏即将上线</span></div></div>
+        
+      </div>
+    </div>
+  </section>
+  <section class="chapter" id="connect">
+    <div class="wrap chapter-grid">
+      <div class="chapter-text">
+        <p class="eyebrow">连接</p>
+        <h2>在家、在外面，<br>都能连上</h2>
+        <p class="chapter-desc">在家走局域网直连，在外面经 Tailscale 连接，不用在路由器上开端口。</p>
+        <ul class="points"><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.3a10 10 0 0 1 14 0M8.5 15.8a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg></span><div><strong>局域网</strong><span>不经过服务器，画质和帧率最高</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><div><strong>内置 Tailscale</strong><span>手机和电脑都内置，不占用手机的 VPN</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg></span><div><strong>自动切换</strong><span>网络变化时自动重新选择，画面顶部显示当前的连接方式</span></div></li></ul>
+      </div>
+      <div class="panel tint-sand">
+        <div class="phone"><div class="screen"><img class="wall" src="assets/wallpaper.svg" alt="" loading="lazy"><span class="soon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>演示录屏即将上线</span></div></div>
+        
       </div>
     </div>
   </section>
 
-  <section class="block" id="scenes">
+  <section class="more">
     <div class="wrap">
-      <div class="head">
-        <div class="kicker">使用场景</div>
-        <h2>离开电脑，事情照样办</h2>
-        <p>电脑开着，在哪都能接着用。</p>
-      </div>
-      <div class="scenes">
-        <article class="scene">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/><path d="M5 18v2M19 18v2"/></svg>
-          <h3>躺在沙发上</h3>
-          <p>不用起身去书房，在手机上回消息、改文件、看进度。</p>
-        </article>
-        <article class="scene">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-          <h3>出门在外</h3>
-          <p>经 Tailscale 连回家里或公司的电脑，要用的文件直接发到手机。</p>
-        </article>
-        <article class="scene">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          <h3>看一眼就放心</h3>
-          <p>下载、构建、AI 任务跑完没有，打开手机就知道。</p>
-        </article>
-        <article class="scene">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-          <h3>电脑接在电视上</h3>
-          <p>手机当触控板和键盘，坐在沙发上操作大屏幕。</p>
-        </article>
-      </div>
+      <header class="section-head"><p class="eyebrow">还有这些</p><h2>日常用得到的，都在这里</h2></header>
+      <ul class="more-grid"><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.5" width="13" height="9" rx="1.5"/><path d="M5 16h7M8.5 12.5V16"/><rect x="15.5" y="9" width="6.5" height="11.5" rx="1.5"/></svg></span><h3>多台电脑</h3><p>首页列出所有配对的电脑，显示画面缩略图、电量和延迟。</p></li><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2.5" width="8" height="4" rx="1"/><path d="M16 4.5h2a2 2 0 0 1 2 2V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2h2"/></svg></span><h3>剪贴板同步</h3><p>电脑上拷贝的文字和图片，在手机上直接粘贴，反过来也一样。</p></li><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></span><h3>文件互传</h3><p>照片、视频、文件夹发到电脑；电脑上的文件取回手机。</p></li><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M18 10v4"/></svg></span><h3>横屏和触控板</h3><p>横过来画面更大；切换成触控板模式，整个屏幕当触控板。</p></li><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></span><h3>电脑的声音</h3><p>视频、提示音在手机上播放，电脑可以同时静音。</p></li><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="12" width="7.5" height="5.5" rx="1"/></svg></span><h3>画中画</h3><p>切到别的 App 时，电脑画面缩成小窗继续显示。</p></li><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5"/></svg></span><h3>面容 ID 解锁</h3><p>电脑锁定时用面容 ID 解锁，登录密码只存在手机的钥匙串里。</p></li><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v9M18.4 6.6a9 9 0 1 1-12.8 0"/></svg></span><h3>锁屏、睡眠、重启</h3><p>离开时在手机上锁定电脑，也可以设置远程结束后自动锁定。</p></li></ul>
     </div>
   </section>
 
-  <section class="block alt" id="features">
+  <section class="security" id="security">
     <div class="wrap">
-      <div class="head">
-        <div class="kicker">功能</div>
-        <h2>为手机上的操作重新设计</h2>
-        <p>每个操作都按手指的习惯来设计。</p>
-      </div>
-
-      <div class="feature">
-        <div>
-          <div class="kicker">点得准</div>
-          <h3>长按放大镜，对准再松手</h3>
-          <p>手指会挡住要点的地方。长按显示放大镜，看着放大的画面对准，松手才生效。</p>
-          <ul>
-            <li>按钮、链接、文件上松手就是右键</li>
-            <li>文字上留下蓝点，拖移蓝点选择文字，弹出拷贝、剪切</li>
-            <li>双指捏合放大，最大 6 倍</li>
-          </ul>
+      <div class="security-card">
+        <div class="security-text">
+          <p class="eyebrow">安全</p>
+          <h2>只有你配对过的<br>设备能连接</h2>
+          <p>PocketDesk 没有自己的服务器，也不用注册账号。</p>
         </div>
-        <div class="shot"><div class="phone"><img src="assets/longpress.webp" alt="长按后留下蓝点，上方显示右键菜单" width="660" height="1434" loading="lazy"></div></div>
-      </div>
-
-      <div class="feature flip">
-        <div>
-          <div class="kicker">打字顺手</div>
-          <h3>写好整段，一次发送</h3>
-          <p>在手机的输入框里写好，用你习惯的输入法，写完一次发到电脑。需要时切换成逐字输入。</p>
-          <ul>
-            <li>键盘弹出时，画面跟着电脑上的光标移动，不被键盘挡住</li>
-            <li>修饰键亮起后显示这个组合的常用快捷键</li>
-            <li>方向键圆点：拖移按方向键，按住连续按</li>
-          </ul>
-        </div>
-        <div class="shot">
-          <div class="phone"><img src="assets/compose.webp" alt="输入框和键盘，画面移到键盘上方" width="660" height="1434" loading="lazy"></div>
-          <div class="phone"><img src="assets/combos.webp" alt="按下 ⌘ 后显示常用快捷键" width="660" height="1434" loading="lazy"></div>
-        </div>
-      </div>
-
-      <div class="feature">
-        <div>
-          <div class="kicker">像在电脑前一样</div>
-          <h3>电脑的菜单，就在手机上</h3>
-          <p>当前 App 的菜单栏显示在画面顶端，轻点打开。窗口、App、多个桌面和显示器，都在顶栏里一键切换。</p>
-          <ul>
-            <li>多显示器、多桌面，包括全屏的 App</li>
-            <li>聚焦：只看一个窗口，按手机屏幕的比例显示</li>
-            <li>横屏画面更大，按键收在一侧</li>
-          </ul>
-        </div>
-        <div class="shot"><div class="phone"><img src="assets/remote.webp" alt="远程画面，顶部是电脑当前 App 的菜单栏" width="660" height="1434" loading="lazy"></div></div>
-      </div>
-
-      <div class="feature flip">
-        <div>
-          <div class="kicker">横屏</div>
-          <h3>横过来，看得更大</h3>
-          <p>画面铺满整个屏幕，常用按键收在右侧一列。切换成触控板模式，整个屏幕就是触控板。</p>
-        </div>
-        <div class="shot"><div class="wide"><img src="assets/landscape.webp" alt="横屏时的远程画面" width="1300" height="598" loading="lazy"></div></div>
+        <ul class="checks"><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>扫描电脑上的二维码配对，配对码 10 分钟内有效，只能用一次</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>连接全程加密，手机只认配对时那台电脑的证书</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>有新设备配对时，电脑上显示通知</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>电脑上能看到正在连接的设备，随时断开</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>手机上可设置打开 App 时需要面容 ID</span></li></ul>
       </div>
     </div>
   </section>
 
-  <section class="block">
+  <section class="start" id="download">
     <div class="wrap">
-      <div class="head">
-        <div class="kicker">还有这些</div>
-        <h2>日常要用的，都备好了</h2>
-      </div>
-      <div class="grid">
-        <article class="tile">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
-          <h3>剪贴板同步</h3><p>电脑上拷贝的文字和图片，手机上直接粘贴；反过来也一样。</p>
-        </article>
-        <article class="tile">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>
-          <h3>文件互传</h3><p>手机上的照片、文件发到电脑；电脑桌面、下载、文稿里的文件取回手机。</p>
-        </article>
-        <article class="tile">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
-          <h3>电脑的声音</h3><p>视频、提示音在手机上播放，电脑可以同时静音。</p>
-        </article>
-        <article class="tile">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="12" width="8" height="6" rx="1"/></svg>
-          <h3>画中画</h3><p>切到别的 App，电脑画面缩成小窗继续显示。</p>
-        </article>
-        <article class="tile">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-          <h3>面容 ID 解锁电脑</h3><p>电脑锁屏时，用面容 ID 解锁，登录密码只存在手机里。</p>
-        </article>
-        <article class="tile">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>
-          <h3>锁屏、睡眠、重启</h3><p>离开时在手机上锁屏；电脑也可以在远程结束后自动锁屏。</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="block alt" id="security">
-    <div class="wrap">
-      <div class="head">
-        <div class="kicker">连接与安全</div>
-        <h2>只连你自己的电脑</h2>
-      </div>
-      <div class="duo">
-        <article class="panel">
-          <h3>在哪都能连上</h3>
-          <p>在家走局域网，画质和帧率拉满；在外面经 Tailscale 连接，不用在路由器上开端口。</p>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>网络变了自动换线路，顶部随时显示当前的连接方式</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>画面不动时几乎不耗流量，还有省流量画质</li>
-          </ul>
-        </article>
-        <article class="panel">
-          <h3>配对过的设备才能连接</h3>
-          <p>用手机扫电脑上的二维码配对。连接全程加密，手机只认配对时的那台电脑。</p>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>有新设备配对时，电脑上会收到通知</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>电脑上能看到谁在连接，随时断开</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>手机上可以设置打开 App 时需要面容 ID</li>
-          </ul>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="block">
-    <div class="wrap">
-      <div class="head">
-        <div class="kicker">开始使用</div>
-        <h2>三步连上你的电脑</h2>
-      </div>
-      <div class="steps">
-        <article class="step"><h3>在电脑上安装 PocketDesk</h3><p>按引导打开屏幕录制和辅助功能权限。</p></article>
-        <article class="step"><h3>用手机扫码配对</h3><p>打开手机上的 PocketDesk，扫描电脑上显示的二维码。</p></article>
-        <article class="step"><h3>轻点这台电脑</h3><p>在设备列表里轻点它，就能开始操作。</p></article>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" id="download">
-    <div class="wrap">
-      <div class="head"><div class="kicker">下载</div><h2>装到你的电脑上</h2></div>
-      <div class="download">
-        <article class="dl-card">
-          <div class="dl-row">
-            <img src="assets/icon-256.png" alt="" width="64" height="64">
-            <div class="info">
-              <h3>PocketDesk for Mac</h3>
-              <p data-dl-meta>Apple 芯片 · macOS 14 及以上</p>
-            </div>
-            <a class="btn primary" href="#download" data-download aria-disabled="true">即将开放下载</a>
+      <header class="section-head"><p class="eyebrow">开始使用</p><h2>三步连上你的电脑</h2></header>
+      <ol class="steps"><li><span class="step-num">1</span><h3>在电脑上安装 PocketDesk</h3><p>按引导开启屏幕录制和辅助功能权限。</p></li><li><span class="step-num">2</span><h3>用手机扫码配对</h3><p>打开手机上的 PocketDesk，扫描电脑上显示的二维码。</p></li><li><span class="step-num">3</span><h3>轻点这台电脑</h3><p>在设备列表里轻点它，开始操作。</p></li></ol>
+      <div class="start-cta">
+        <a class="btn btn-primary" href="#download" data-download aria-disabled="true" data-label="下载 macOS 版"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>即将开放下载</span></a>
+        <p class="req"><span>Apple 芯片 · macOS 14 及以上</span><i></i><span>iPhone、iPad 版还没上架 App Store</span></p>
+        <p class="wechat-tip" hidden>微信里无法下载安装包，轻点右上角「…」，在浏览器中打开这个页面。</p>
+        <details class="first-open">
+          <summary>首次打不开？<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p>PocketDesk 暂未做苹果公证，macOS 可能会拦截。在「终端」里运行下面这行：</p>
+          <div class="cmd">
+            <code id="first-open-cmd">xattr -cr /Applications/PocketDesk.app</code>
+            <button type="button" class="copy-btn" command="--copy" commandfor="first-open-cmd" data-copied-text="已拷贝" data-failed-text="拷贝失败">拷贝</button>
           </div>
-          <div class="first-open">
-            <strong>第一次打开被拦住？</strong>PocketDesk 还没有经过 Apple 公证，系统会拦一下。在「终端」里运行下面这行，或者打开「系统设置 → 隐私与安全性」，在下面找到 PocketDesk，点「仍要打开」。
-            <div class="cmd">
-              <code id="first-open-cmd">xattr -cr /Applications/PocketDesk.app</code>
-              <span class="copy">
-                <button type="button" class="copy-button" command="--copy" commandfor="first-open-cmd">拷贝</button>
-                <span class="tip" role="status"></span>
-              </span>
-            </div>
-          </div>
-        </article>
-        <p class="phone-note">iPhone、iPad 版还没上架 App Store。</p>
-        <article class="sponsor">
-          <h3>喜欢 PocketDesk？</h3>
-          <p>PocketDesk 由独立开发者维护，你的支持能让更新一直做下去。</p>
-          <a class="btn primary" href="https://www.lifedever.com">赞助</a>
-        </article>
+          <p>或：系统设置 → 隐私与安全性 → 下滑找到 PocketDesk → 仍要打开。</p>
+        </details>
       </div>
     </div>
   </section>
 
-  <section class="block alt" id="faq">
-    <div class="wrap">
-      <div class="head"><div class="kicker">常见问题</div><h2>你可能想知道</h2></div>
-      <div class="faq">
-        <details><summary>需要什么设备？</summary><p>iPhone 或 iPad，iOS 18 及以上；Mac，macOS 14 及以上。</p></details>
-        <details><summary>在外面能用吗？</summary><p>能。手机和电脑登录同一个 Tailscale 账号就能连接，不用在路由器上开端口。</p></details>
-        <details><summary>会用掉很多流量吗？</summary><p>画面不动时几乎不耗流量。在外面可以选择省流量画质，大约每秒 190 KB。</p></details>
-        <details><summary>别人能连上我的电脑吗？</summary><p>只有扫码配对过的设备能连接，连接全程加密。电脑上能看到正在连接的设备，随时可以断开或删除。</p></details>
-        <details><summary>电脑锁屏了还能用吗？</summary><p>能。在手机上输入电脑的登录密码解锁，保存后下次可以用面容 ID。</p></details>
+  <section class="faq" id="faq">
+    <div class="wrap faq-wrap">
+      <h2>常见问题</h2>
+      <div class="faq-list">
+        <details name="faq"><summary>需要什么设备？<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>电脑：Apple 芯片的 Mac，macOS 14 及以上。手机：iPhone 或 iPad，iOS 18 及以上。</p></details>
+        <details name="faq"><summary>在外面能用吗？<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>能。手机和电脑登录同一个 Tailscale 账号后就能连接，不用在路由器上开端口。两端都内置 Tailscale，不需要另外安装。</p></details>
+        <details name="faq"><summary>会用掉很多流量吗？<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>画面不动时几乎不耗流量。在外面可以选省流量画质，大约每秒 190 KB。</p></details>
+        <details name="faq"><summary>别人能连上我的电脑吗？<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>只有扫码配对过的设备能连接，连接全程加密。电脑上能看到正在连接的设备，随时可以断开或删除。</p></details>
+        <details name="faq"><summary>电脑锁定了还能用吗？<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>能。在手机上输入电脑的登录密码解锁；保存后，下次用面容 ID 解锁。</p></details>
       </div>
+    </div>
+  </section>
+
+  <section class="sponsor">
+    <div class="wrap">
+      <img src="assets/icon-256.png" alt="" width="64" height="64" loading="lazy">
+      <h2>喜欢 PocketDesk？</h2>
+      <p>PocketDesk 由独立开发者开发和维护。你的支持是持续更新的最大动力。</p>
+      <a class="btn btn-ghost" href="https://www.lifedever.com">赞助支持</a>
     </div>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span>© 2026 PocketDesk · 作者 <a href="https://www.lifedever.com">lifedever</a></span>
-    <nav aria-label="其他链接">
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span class="footer-brand"><img src="assets/icon-256.png" alt="" width="20" height="20" loading="lazy">© 2026 PocketDesk · lifedever</span>
+    <nav class="footer-links" aria-label="PocketDesk">
       <a href="https://github.com/lifedever/PocketDesk">GitHub</a>
-      <a href="https://github.com/lifedever/PocketDesk/issues">反馈问题</a>
-      <a href="https://www.lifedever.com">赞助</a>
+      <a href="https://github.com/lifedever/PocketDesk/issues">问题反馈</a>
+      <a href="https://www.lifedever.com">关于作者</a>
+      <a href="en/" hreflang="en" lang="en" data-lang-switch="en">English</a>
     </nav>
   </div>
 </footer>
-<script>
-  // 下载：读 latest.json（和电脑端检查更新同一个文件）。还没发过版时按钮保持「即将开放下载」
-  fetch(`latest.json?t=${Date.now()}`, { cache: "no-store" })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((info) => {
-      const entry = info?.checksums?.arm64 ?? (info?.downloads?.arm64 ? { url: info.downloads.arm64 } : null);
-      if (!entry?.url) return;
-      const mb = entry.size ? ` · ${(entry.size / 1048576).toFixed(1)} MB` : "";
-      for (const a of document.querySelectorAll("[data-download]")) {
-        a.href = entry.url;
-        a.removeAttribute("aria-disabled");
-        a.textContent = `下载 Mac 版 ${info.version}`;
-      }
-      const version = document.querySelector("[data-version]");
-      version.textContent = `版本 ${info.version} · `;
-      version.hidden = false;
-      document.querySelector("[data-dl-meta]").textContent = `版本 ${info.version}${mb} · Apple 芯片 · macOS 14 及以上`;
-    })
-    .catch(() => {});
-
-  // 拷贝首次打开的命令（Invoker Commands；不支持的浏览器用点击兜底，只走一条）
-  const timers = new WeakMap();
-  let lastMessage = "";
-  function report(button, ok) {
-    const tip = button.nextElementSibling;
-    clearTimeout(timers.get(button));
-    button.removeAttribute("data-copied");
-    button.removeAttribute("data-failed");
-    let message = ok ? "已拷贝" : "拷贝失败";
-    if (message === lastMessage) message += "\u00A0";
-    lastMessage = message;
-    tip.textContent = "";
-    void button.offsetWidth;
-    button.setAttribute(ok ? "data-copied" : "data-failed", "");
-    requestAnimationFrame(() => (tip.textContent = message));
-    timers.set(button, setTimeout(() => {
-      button.removeAttribute("data-copied");
-      button.removeAttribute("data-failed");
-      tip.textContent = "";
-    }, 2000));
-  }
-  async function copy(button, target) {
-    const text = target.innerText.trim();
-    if (!text) return;
-    try {
-      await navigator.clipboard.writeText(text);
-      report(button, true);
-    } catch {
-      report(button, false);
-    }
-  }
-  if ("CommandEvent" in window) {
-    document.addEventListener("command", (event) => {
-      if (event.command === "--copy") copy(event.source, event.target);
-    }, true);
-  } else {
-    document.addEventListener("click", (event) => {
-      if (event.defaultPrevented) return;
-      const button = event.target.closest('button[command="--copy"]');
-      const target = button && document.getElementById(button.getAttribute("commandfor"));
-      if (target) copy(button, target);
-    });
-  }
-</script>
 </body>
 </html>
