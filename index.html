@@ -6,13 +6,13 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <title>PocketDesk — 用你的手机，管理你所有的电脑</title>
-<meta name="description" content="在 iPhone、iPad 上查看和操作自己的电脑：长按放大对准、整段输入、原生菜单、聚焦窗口、终端。在家走局域网直连，在外面经 Tailscale 连接。">
+<meta name="description" content="在 iPhone、iPad 上查看和操作自己的电脑：长按放大对准、整段输入、原生菜单、聚焦窗口、终端。在家走局域网直连，在外面经你自己的中继服务连接。">
 <link rel="canonical" href="https://www.lifedever.com/PocketDesk/">
 <link rel="alternate" hreflang="zh-Hans" href="https://www.lifedever.com/PocketDesk/">
 <link rel="alternate" hreflang="en" href="https://www.lifedever.com/PocketDesk/en/">
 <link rel="alternate" hreflang="x-default" href="https://www.lifedever.com/PocketDesk/">
 <meta property="og:title" content="PocketDesk — 用你的手机，管理你所有的电脑">
-<meta property="og:description" content="在 iPhone、iPad 上查看和操作自己的电脑：长按放大对准、整段输入、原生菜单、聚焦窗口、终端。在家走局域网直连，在外面经 Tailscale 连接。">
+<meta property="og:description" content="在 iPhone、iPad 上查看和操作自己的电脑：长按放大对准、整段输入、原生菜单、聚焦窗口、终端。在家走局域网直连，在外面经你自己的中继服务连接。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.lifedever.com/PocketDesk/">
 <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -34,6 +34,7 @@
     <a class="logo" href="#top"><img src="assets/icon-256.png" alt="" width="30" height="30"><span>PocketDesk</span></a>
     <nav class="nav-links" aria-label="PocketDesk">
       <a href="#features">功能</a>
+      <a href="relay/">中继服务</a>
       <a href="#security">安全</a>
       <a href="#faq">常见问题</a>
       <a href="https://www.lifedever.com">赞助</a>
@@ -46,12 +47,12 @@
   </div>
 </header>
 
-<main id="top">
+<main id="top"><main id="top">
   <section class="hero">
     <div class="wrap hero-text">
       <span class="badge"><span class="badge-dot"></span>Mac + iPhone<span class="badge-version" data-version></span></span>
       <h1>用你的手机，<br>管理你所有的电脑</h1>
-      <p class="hero-desc">在 iPhone、iPad 上查看和操作自己的电脑：点按、打字、收发文件、用终端。在家走局域网直连，在外面经 Tailscale 连接。</p>
+      <p class="hero-desc">在 iPhone、iPad 上查看和操作自己的电脑：点按、打字、收发文件、用终端。在家走局域网直连，在外面经你自己的中继服务连接。</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#download" data-download aria-disabled="true" data-label="下载 macOS 版"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>即将开放下载</span></a>
         <a class="btn btn-ghost" href="#features">了解功能</a>
@@ -67,7 +68,7 @@
       </div>
     </div>
     <div class="wrap">
-      <ul class="facts"><li><strong>局域网直连</strong><span>在家不经过服务器</span></li><li><strong>内置 Tailscale</strong><span>在外面也能连上</span></li><li><strong>60 帧</strong><span>画面流畅</span></li><li><strong>不用注册</strong><span>PocketDesk 没有账号</span></li></ul>
+      <ul class="facts"><li><strong>局域网直连</strong><span>在家不经过服务器</span></li><li><strong>自建中继</strong><span>在外面也能连上</span></li><li><strong>60 帧</strong><span>画面流畅</span></li><li><strong>不用注册</strong><span>PocketDesk 没有账号</span></li></ul>
     </div>
   </section>
 
@@ -78,6 +79,7 @@
         <h2>长按放大，<br>对准了再松手</h2>
         <p class="chapter-desc">手指会挡住要点的位置。长按显示放大镜，看着放大的画面对准，松手后留下一个蓝点。</p>
         <ul class="points"><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span><div><strong>长按</strong><span>显示放大镜，松手后留下蓝点</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" opacity=".45"/></svg></span><div><strong>轻点蓝点</strong><span>在蓝点处单击；长按蓝点是右键</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M15 8l4 4-4 4"/><circle cx="5" cy="12" r="2.2" fill="currentColor"/></svg></span><div><strong>拖移蓝点</strong><span>选择文字、框选文件</span></div></li></ul>
+        
       </div>
       <div class="panel tint-sky">
         <div class="phone"><div class="screen"><img class="wall" src="assets/wallpaper.svg" alt="" loading="lazy"><span class="soon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>演示录屏即将上线</span></div></div>
@@ -92,6 +94,7 @@
         <h2>写好一整段，<br>一次发到电脑</h2>
         <p class="chapter-desc">用手机上习惯的输入法写，写完整段粘贴到电脑。轻点电脑上的输入框，键盘自动弹出，画面跟随文字光标。</p>
         <ul class="points"><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7.5 14h9"/></svg></span><div><strong>按键条</strong><span>esc、tab、⌃⌘⌥⇧，修饰键轻点两下锁定</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/></svg></span><div><strong>常用快捷键</strong><span>修饰键亮起时，显示这个组合的快捷键</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></span><div><strong>方向键圆点</strong><span>向一边拖移按一次，按住不放连续按</span></div></li></ul>
+        
       </div>
       <div class="panel tint-sand">
         <div class="phone"><div class="screen"><img class="wall" src="assets/wallpaper.svg" alt="" loading="lazy"><span class="soon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>演示录屏即将上线</span></div></div>
@@ -106,6 +109,7 @@
         <h2>菜单、窗口、显示器，<br>都换成手机的方式</h2>
         <p class="chapter-desc">小屏幕上点不准的地方，都换成手机上顺手的操作。</p>
         <ul class="points"><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="18" height="17" rx="2"/><path d="M3 8h18M7 12h7M7 15.5h5"/></svg></span><div><strong>菜单栏</strong><span>当前 App 的菜单换成手机的原生菜单，快捷键、勾选状态都在</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg></span><div><strong>聚焦窗口</strong><span>只看一个窗口，按手机屏幕的比例铺满</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="13" height="9" rx="1.5"/><path d="M6 17h5M8.5 13v4"/><path d="M17.5 7.5H21a1 1 0 0 1 1 1V15a1 1 0 0 1-1 1h-3.5"/></svg></span><div><strong>多显示器、多桌面</strong><span>左右滑动切换显示器，包括全屏的 App</span></div></li></ul>
+        
       </div>
       <div class="panel tint-sage">
         <div class="phone"><div class="screen"><img class="wall" src="assets/wallpaper.svg" alt="" loading="lazy"><span class="soon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>演示录屏即将上线</span></div></div>
@@ -120,6 +124,7 @@
         <h2>电脑的命令行，<br>在手机上直接用</h2>
         <p class="chapter-desc">不用打开画面，直接运行命令，更省流量。</p>
         <ul class="points"><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="m7 9 3 3-3 3M12.5 15H17"/></svg></span><div><strong>和平时一样的 shell</strong><span>读你的 .zshrc，从家目录开始</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span><div><strong>断开也不丢</strong><span>10 分钟内回来，接着上次的会话</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></svg></span><div><strong>深色、浅色</strong><span>两种外观，按键条和远程画面同一套</span></div></li></ul>
+        
       </div>
       <div class="panel tint-sky">
         <div class="phone"><div class="screen"><img class="wall" src="assets/wallpaper.svg" alt="" loading="lazy"><span class="soon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>演示录屏即将上线</span></div></div>
@@ -132,8 +137,9 @@
       <div class="chapter-text">
         <p class="eyebrow">连接</p>
         <h2>在家、在外面，<br>都能连上</h2>
-        <p class="chapter-desc">在家走局域网直连，在外面经 Tailscale 连接，不用在路由器上开端口。</p>
-        <ul class="points"><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.3a10 10 0 0 1 14 0M8.5 15.8a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg></span><div><strong>局域网</strong><span>不经过服务器，画质和帧率最高</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><div><strong>内置 Tailscale</strong><span>手机和电脑都内置，不占用手机的 VPN</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg></span><div><strong>自动切换</strong><span>网络变化时自动重新选择，画面顶部显示当前的连接方式</span></div></li></ul>
+        <p class="chapter-desc">在家走局域网直连。在外面经你自己部署的中继服务连接：能直连时画面不经过服务器，直连不了才由它转发。</p>
+        <ul class="points"><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.3a10 10 0 0 1 14 0M8.5 15.8a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg></span><div><strong>局域网</strong><span>不经过服务器，画质和帧率最高</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="18" height="7" rx="1.8"/><rect x="3" y="13.5" width="18" height="7" rx="1.8"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></svg></span><div><strong>中继服务</strong><span>一行命令装在自己的云服务器上，也可以让家里常开的电脑当中继</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg></span><div><strong>自动切换</strong><span>网络变化时自动重新选择，画面顶部显示当前的连接方式</span></div></li></ul>
+        <a class="chapter-link" href="relay/">部署中继服务<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
       <div class="panel tint-sand">
         <div class="phone"><div class="screen"><img class="wall" src="assets/wallpaper.svg" alt="" loading="lazy"><span class="soon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>演示录屏即将上线</span></div></div>
@@ -155,7 +161,7 @@
         <div class="security-text">
           <p class="eyebrow">安全</p>
           <h2>只有你配对过的<br>设备能连接</h2>
-          <p>PocketDesk 没有自己的服务器，也不用注册账号。</p>
+          <p>PocketDesk 没有自己的服务器，也不用注册账号。在外面连接用的中继服务装在你自己的服务器上。</p>
         </div>
         <ul class="checks"><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>扫描电脑上的二维码配对，配对码 10 分钟内有效，只能用一次</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>连接全程加密，手机只认配对时那台电脑的证书</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>有新设备配对时，电脑上显示通知</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>电脑上能看到正在连接的设备，随时断开</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>手机上可设置打开 App 时需要面容 ID</span></li></ul>
       </div>
@@ -188,7 +194,8 @@
       <h2>常见问题</h2>
       <div class="faq-list">
         <details name="faq"><summary>需要什么设备？<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>电脑：Apple 芯片的 Mac，macOS 14 及以上。手机：iPhone 或 iPad，iOS 18 及以上。</p></details>
-        <details name="faq"><summary>在外面能用吗？<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>能。手机和电脑登录同一个 Tailscale 账号后就能连接，不用在路由器上开端口。两端都内置 Tailscale，不需要另外安装。</p></details>
+        <details name="faq"><summary>在外面能用吗？<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>能。在一台云服务器上部署中继服务（一行命令），添加到电脑上，配对过的手机自动同步。家里的电脑一直开着、能从外面访问的话，也可以让它当中继。</p></details>
+        <details name="faq"><summary>不部署中继服务可以吗？<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>在家用局域网不需要。手机和电脑都装了 Tailscale App 的话，在外面也能经它连接，PocketDesk 里显示为「其他网络」。</p></details>
         <details name="faq"><summary>会用掉很多流量吗？<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>画面不动时几乎不耗流量。在外面可以选省流量画质，大约每秒 190 KB。</p></details>
         <details name="faq"><summary>别人能连上我的电脑吗？<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>只有扫码配对过的设备能连接，连接全程加密。电脑上能看到正在连接的设备，随时可以断开或删除。</p></details>
         <details name="faq"><summary>电脑锁定了还能用吗？<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>能。在手机上输入电脑的登录密码解锁；保存后，下次用面容 ID 解锁。</p></details>
@@ -205,6 +212,7 @@
     </div>
   </section>
 </main>
+
 
 <footer class="footer">
   <div class="wrap footer-inner">

@@ -254,3 +254,59 @@ ul, ol { list-style: none; }
     .chapter-text, .panel, .more-grid li, .security-card, .steps li { animation: rise auto ease-out backwards; animation-timeline: view(); animation-range: entry 0% entry 60%; }
   }
 }
+
+/* 首页「连接」一章底下指到中继服务页的链接 */
+.chapter-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 32px; color: var(--accent); font-size: 16px; font-weight: 600; }
+.chapter-link svg { transition: transform .2s; }
+.chapter-link:hover svg { transform: translateX(3px); }
+.nav-links a[aria-current="page"] { color: var(--ink); }
+
+/* 中继服务页（部署教程）：首屏居中，三种连接方式三张卡片，下面是一栏窄的步骤（读起来像文档），再接安全卡片和常见问题 */
+.guide-hero { padding: 88px 0 56px; text-align: center; }
+.guide-hero .wrap { max-width: 780px; }
+.guide-hero h1 { margin-top: 16px; color: var(--ink); font-size: clamp(2.25rem, 1.5rem + 2.8vw, 3.5rem); font-weight: 700; line-height: 1.14; letter-spacing: -.025em; text-wrap: balance; }
+:lang(zh-CN) .guide-hero h1 { letter-spacing: -.01em; line-height: 1.2; }
+.modes { padding: 72px 0 80px; background: var(--bg-soft); }
+.modes-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 980px; margin-inline: auto; }
+@media (max-width: 1000px) { .modes-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .modes-grid { grid-template-columns: minmax(0, 1fr); } }
+.modes-note { margin-top: 24px; text-align: center; color: var(--muted); font-size: 15px; }
+.guide-h2 { display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: clamp(1.5rem, 1.25rem + .9vw, 1.875rem); font-weight: 700; line-height: 1.25; letter-spacing: -.015em; }
+.guide-h2.center { justify-content: center; margin-bottom: 40px; text-align: center; }
+.guide-h2 svg { flex: none; color: var(--accent); }
+.guide-num { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 16px; font-weight: 700; }
+.guide { padding: clamp(72px, 8vw, 104px) 0 24px; }
+.guide-wrap { max-width: 760px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 64px; }
+.guide-step > p { margin-top: 14px; color: var(--text); font-size: 16.5px; line-height: 1.7; text-wrap: pretty; }
+.guide-step .cmd { margin: 14px 0 0; padding: 8px 8px 8px 14px; }
+.guide-step .cmd code { font-size: 13.5px; }
+.guide-list { display: grid; gap: 10px; margin-top: 18px; }
+.guide-list li { position: relative; padding-left: 20px; color: var(--text); font-size: 16px; line-height: 1.65; }
+.guide-list li::before { content: ""; position: absolute; left: 4px; top: .7em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.guide-warn { display: flex; gap: 10px; align-items: flex-start; margin-top: 20px; padding: 14px 16px; border-radius: 14px; background: var(--sand); color: var(--text); font-size: 15px; line-height: 1.6; }
+.guide-warn svg { flex: none; margin-top: 2px; color: #b26a00; }
+.guide-h3 { margin-top: 28px; color: var(--ink); font-size: 17px; font-weight: 650; }
+.guide-table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 15px; }
+.guide-table td { padding: 11px 12px; border-top: 1px solid var(--line-soft); vertical-align: top; color: var(--muted); line-height: 1.55; }
+.guide-table tr:last-child td { border-bottom: 1px solid var(--line-soft); }
+.guide-table td:first-child { width: 46%; padding-left: 0; }
+.guide-table code { font: 13.5px ui-monospace, "SF Mono", Menlo, monospace; color: var(--ink); white-space: nowrap; }
+.guide-step > .guide-note { color: var(--muted); font-size: 15px; }
+.guide-dl { display: grid; gap: 14px; margin-top: 20px; }
+.guide-dl > div { padding: 18px 20px; border-radius: 16px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+.guide-dl dt { color: var(--ink); font-size: 16px; font-weight: 650; }
+.guide-dl dd { margin-top: 4px; color: var(--muted); font-size: 15.5px; line-height: 1.65; }
+.guide-aside { padding: 32px 32px 34px; border-radius: 24px; background: var(--sage); }
+.guide-aside .guide-list li::before { background: var(--ok); }
+@media (max-width: 560px) {
+  .guide-aside { padding: 24px 20px 26px; }
+  .guide-table td:first-child { width: auto; }
+  .guide-table code { white-space: normal; overflow-wrap: anywhere; }
+  .guide-table tr { display: grid; }
+  .guide-table td { border-top: 0; padding: 2px 0; }
+  .guide-table tr { padding: 10px 0; border-top: 1px solid var(--line-soft); }
+  .guide-table tr:last-child td { border-bottom: 0; }
+  .guide-table tr:last-child { border-bottom: 1px solid var(--line-soft); }
+}
+.guide-back { margin-top: 40px; text-align: center; }
+.guide-back a { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 600; }
