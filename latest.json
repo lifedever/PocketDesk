@@ -1,14 +1,14 @@
 {
-  "version": "0.2.0",
-  "notes_zh": "- **新增** 内置 Tailscale：电脑上不用另装 Tailscale App，在设置中登录后，手机不在局域网时也能连接\n- **新增** 终端：在手机上使用这台电脑的命令行，断开后 10 分钟内回来可接着用\n- **新增** 检查更新：有新版本时发通知，不弹窗；手机上也可以更新电脑上的 PocketDesk\n- **新增** 远程结束后锁屏：手机断开 1 分钟后，电脑闲置时锁屏（在设置中开启）\n- **新增** 新设备配对成功时发通知\n- **新增** 英文界面：跟随系统语言\n- **新增** 多桌面：在手机的「窗口」面板中切换到其他桌面，包括全屏 App 所在的桌面\n- **优化** 设置页重新排版，Tailscale 放在最上面\n- **优化** 同一地址连续验证失败时，暂时拒绝它的连接",
+  "version": "0.2.1",
+  "notes_zh": "- **新增** 中继：在主界面左侧「中继」页添加自己部署的中继服务，手机不在同一个 Wi-Fi 时经它连接电脑，能直连时画面不经过服务器。部署教程见官网「中继服务」\n- **新增** 这台电脑当中继：一直开着、能从外面访问的电脑可以自己当中继，支持公网 IPv6\n- **新增** 「设备」页可以给手机重命名\n- **优化** 聚焦时切换窗口，等窗口摆好再显示，看不到改大小的过程\n- **优化** 菜单：按住 ⌥ 才出现的项不再重复显示；方向键、fn 组合键的快捷键显示正确\n- **优化** 远程画面里能看到这台电脑上 PocketDesk 自己的窗口\n- **变化** 去掉内置 Tailscale 的登录，改用自己部署的中继服务；电脑和手机都装了 Tailscale App 时照样能连接\n- **注意** 从 0.2.0 自动更新上来的，要用「这台电脑当中继」需到官网重新下载安装一次",
   "downloads": {
-    "arm64": "https://www.lifedever.com/PocketDesk/downloads/PocketDesk-0.2.0-arm64.dmg"
+    "arm64": "https://www.lifedever.com/PocketDesk/downloads/PocketDesk-0.2.1-arm64.dmg"
   },
   "checksums": {
     "arm64": {
-      "url": "https://www.lifedever.com/PocketDesk/downloads/PocketDesk-0.2.0-arm64.dmg",
-      "size": 18768573,
-      "sha256": "a000c65e5b5aa4523ac5d1cfc302720f0dc1b6f6f749dfe794a2e860e94ab65b"
+      "url": "https://www.lifedever.com/PocketDesk/downloads/PocketDesk-0.2.1-arm64.dmg",
+      "size": 46646992,
+      "sha256": "d32a6834aec757c7b6827c55ae83bb56a9bdba6298806a653afb52245494abb6"
     }
   }
 }
