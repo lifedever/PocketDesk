@@ -86,7 +86,9 @@
       <div class="doc-code"><pre><code id="relay-docker-run">docker run -d --name pocketdesk-relay --restart unless-stopped --network host -v pocketdesk-relay:/data ghcr.io/lifedever/pocketdesk-relay &amp;&amp; docker exec pocketdesk-relay pocketdesk-relay info</code></pre><button type="button" class="copy-btn" command="--copy" commandfor="relay-docker-run" data-copied-text="已拷贝" data-failed-text="拷贝失败">拷贝</button></div>
       <p>启动完成后显示服务器信息（上面的命令最后一步）。之后再看：</p>
       <div class="doc-code"><pre><code id="relay-docker-info">docker exec -it pocketdesk-relay pocketdesk-relay info</code></pre><button type="button" class="copy-btn" command="--copy" commandfor="relay-docker-info" data-copied-text="已拷贝" data-failed-text="拷贝失败">拷贝</button></div>
-      <div class="doc-callout note"><strong>提示</strong>管理命令和下面「常用命令」一样，把 sudo 换成 docker exec -it pocketdesk-relay，例如 docker exec -it pocketdesk-relay pocketdesk-relay status。公网 IP 检测不对时，用环境变量 PD_ADDRESS 指定。配置和设备登记保存在数据卷 pocketdesk-relay 中，更新镜像、重建容器后服务器信息不变。</div>
+      <p>更新到最新版本：在 docker-compose.yml 所在的目录运行，服务器信息和设备不变。用 docker run 启动的，先 docker pull 镜像，再删掉容器、重新运行一次 docker run 命令。</p>
+      <div class="doc-code"><pre><code id="relay-docker-update">docker compose pull &amp;&amp; docker compose up -d</code></pre><button type="button" class="copy-btn" command="--copy" commandfor="relay-docker-update" data-copied-text="已拷贝" data-failed-text="拷贝失败">拷贝</button></div>
+      <div class="doc-callout note"><strong>提示</strong>管理命令和下面「常用命令」一样，把 sudo 换成 docker exec -it pocketdesk-relay，例如 docker exec -it pocketdesk-relay pocketdesk-relay status；更新用上面的命令。公网 IP 检测不对时，用环境变量 PD_ADDRESS 指定。配置和设备登记保存在数据卷 pocketdesk-relay 中，更新镜像、重建容器后服务器信息不变。</div>
 
       <h2 id="add"><span class="doc-step">3</span>添加到 PocketDesk</h2>
       <div class="doc-table"><table><thead><tr><th>对象</th><th>操作</th></tr></thead><tbody><tr><td>电脑</td><td>PocketDesk 主界面 › 中继 › 添加中继，粘贴服务器信息。剪贴板中已有服务器信息时自动填入。</td></tr><tr><td>手机</td><td>已配对的手机下次连接电脑时自动同步，手机上不用添加。</td></tr><tr><td>多个中继</td><td>可在多台服务器上分别安装并全部添加。电脑同时连接所有中继，手机同一时间使用其中一个，在「设置 › 中继」或远程画面的快速面板中切换。</td></tr></tbody></table></div>
