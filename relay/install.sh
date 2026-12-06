@@ -1,26 +1,22 @@
 #!/usr/bin/env bash
-# PocketDesk 中继服务：在一台 Linux 服务器上一键安装、查看服务器信息、卸载。
+# PocketDesk 中继服务：在一台 Linux 服务器（systemd）上一键安装，装好后用 pocketdesk-relay 命令管理。
 #
-#   bash install.sh                       安装（或升级、改配置后重装；已有的钥匙、设备都保留）
-#   bash install.sh info                  再打印一次服务器信息和二维码
-#   bash install.sh status                看运行状态
-#   bash install.sh devices               看加入的设备
-#   bash install.sh uninstall [--purge]   卸载（--purge 连数据一起删，之后服务器信息作废）
-#
-# 安装的选项（都可以不写）：
-#   --address <IP>         手机、电脑访问这台服务器用的公网 IP（默认自动检测）
-#   --control-port <端口>  控制服务 TCP 端口，默认 50080
-#   --relay-port <端口>    中继 TCP 端口，默认 50443
-#   --stun-port <端口>     打洞探测 UDP 端口，默认 3478
-#   --mirror <前缀>        下载 GitHub 文件时加在网址前面的加速前缀（国内服务器连 GitHub 慢时用）
+#   安装：curl -fsSL https://www.lifedever.com/PocketDesk/relay/install.sh | sudo bash
+#   管理：sudo pocketdesk-relay help（命令、选项见 cmd_help）
 #
 # 一套中继服务 = 控制服务（登记设备、介绍设备互相认识）+ 中继（打不通直连时转发）。
-# 用的是开源的 Headscale（BSD-3）和 Tailscale 的 derper（BSD-3），不改它们的代码。详见 README.md
+# 用的是开源的 Headscale（BSD-3）和 Tailscale 的 derper（BSD-3），不改它们的代码，致谢和许可见 README.md。
+# 安装过程、命令输出、服务名、程序文件名都不出现它们的名字（用户 2026-12-06 定）。
+#
+# 这个文件既是安装脚本，也是装到 /usr/local/bin/pocketdesk-relay 的命令。改了要改 RELAY_SCRIPT_VERSION；
+# 官网的 relay/install.sh 由 marketing/site/build.mjs 从这里拷过去，发布后 pocketdesk-relay update 才拿得到
 set -euo pipefail
 
+RELAY_SCRIPT_VERSION="2026.12.06"
 HEADSCALE_VERSION="0.29.8"
 DERPER_VERSION="1.104.5"    # 和 PocketDesk 两端用的 Tailscale 同一个版本
 GO_VERSION="1.27.4"         # 编 derper 用，编完删掉
+SCRIPT_URL="${PD_RELAY_SCRIPT_URL:-https://www.lifedever.com/PocketDesk/relay/install.sh}"   # 环境变量只给自测用（指向本地文件测 update）
 
 PREFIX=/opt/pocketdesk-relay
 CONF=/etc/pocketdesk-relay
@@ -30,8 +26,19 @@ SVC_USER=pocketdesk-relay
 ENV_FILE=$CONF/relay.env
 KEY_FILE=$CONF/authkey          # 2026-12-06 以前的共用入网钥匙：升级时作废
 APIKEY_FILE=$CONF/apikey        # 管理钥匙：电脑拿它给每台手机开入网钥匙、看和移除设备
-UNIT_DERP=pocketdesk-relay-derper
+FIREWALL_FILE=$CONF/firewall    # 安装时在 ufw / firewalld 里加的规则（原来就放开的不算），卸载时删掉
+QR_MARK=$CONF/.qrencode-installed  # qrencode 是安装时装的
+CLI=/usr/local/bin/pocketdesk-relay
+CLI_LINK=/usr/bin/pocketdesk-relay  # sudo 的 secure_path 里没有 /usr/local/bin 的系统（CentOS 这类）再放一个链接
+UNIT_RELAY=pocketdesk-relay
 UNIT_CTRL=pocketdesk-relay-control
+BIN_RELAY=$PREFIX/bin/relay-server
+BIN_CTRL=$PREFIX/bin/control-server
+RELAY_VERSION_FILE=$PREFIX/bin/.relay-version
+# 2026-12-06 以前的名字：重新安装时迁移，卸载时一起删
+OLD_UNIT_RELAY=pocketdesk-relay-derper
+OLD_BIN_CTRL=$PREFIX/bin/headscale
+OLD_BIN_RELAY=$PREFIX/bin/derper
 
 ADDRESS=""
 CONTROL_PORT=50080
@@ -46,9 +53,13 @@ ok() { printf '\033[1;32m✓\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m!\033[0m %s\n' "$*" >&2; }
 die() { printf '\033[1;31m✗\033[0m %s\n' "$*" >&2; exit 1; }
 
-need_root() { [ "$(id -u)" = 0 ] || die "要用 root 运行：sudo bash $0 $*"; }
+need_root() { [ "$(id -u)" = 0 ] || die "要用 root 运行，在命令前加 sudo"; }
 need_systemd() { [ -d /run/systemd/system ] && command -v systemctl >/dev/null || die "这台机器没有 systemd，暂不支持"; }
-hs() { "$PREFIX/bin/headscale" --config "$CONF/config.yaml" "$@"; }
+hs() {
+    local bin=$BIN_CTRL
+    [ -x "$bin" ] || bin=$OLD_BIN_CTRL    # 旧版装的、还没重新安装
+    "$bin" --config "$CONF/config.yaml" "$@"
+}
 
 load_env() {
     # 上次安装时的设置；命令行没写的沿用
@@ -93,13 +104,13 @@ go_arch() {
 
 sha256_of() { sha256sum "$1" | cut -d' ' -f1; }
 
-install_headscale() {
+install_control() {
     local arch=$1 tmp=$2
-    if [ -x "$PREFIX/bin/headscale" ] && "$PREFIX/bin/headscale" version 2>/dev/null | grep -q "v$HEADSCALE_VERSION"; then
+    if [ -x "$BIN_CTRL" ] && "$BIN_CTRL" version 2>/dev/null | grep -q "v$HEADSCALE_VERSION"; then
         ok "控制服务程序已是 $HEADSCALE_VERSION"
         return
     fi
-    step "下载控制服务程序（Headscale $HEADSCALE_VERSION）…"
+    step "下载控制服务程序 $HEADSCALE_VERSION…"
     local base="${MIRROR}https://github.com/juanfont/headscale/releases/download/v$HEADSCALE_VERSION"
     local file="headscale_${HEADSCALE_VERSION}_linux_${arch}"
     if curl -fsSL --retry 2 --max-time 600 -o "$tmp/headscale" "$base/$file" &&
@@ -108,29 +119,30 @@ install_headscale() {
         want=$(awk -v f="$file" '$2 == f { print $1 }' "$tmp/checksums.txt")
         got=$(sha256_of "$tmp/headscale")
         [ -n "$want" ] && [ "$want" = "$got" ] || die "控制服务程序校验不对（要 $want，下到 $got），换个网络或 --mirror 再试"
-        install -m 755 "$tmp/headscale" "$PREFIX/bin/headscale"
+        install -m 755 "$tmp/headscale" "$BIN_CTRL"
     else
         warn "从 GitHub 下载失败，改为从源码编译"
-        build_go_tool "$arch" "$tmp" "github.com/juanfont/headscale/cmd/headscale@v$HEADSCALE_VERSION" headscale
+        build_go_tool "$arch" "$tmp" "github.com/juanfont/headscale/cmd/headscale@v$HEADSCALE_VERSION" headscale "$BIN_CTRL" "控制服务程序"
     fi
     ok "控制服务程序已安装"
 }
 
-install_derper() {
+install_relay() {
     local arch=$1 tmp=$2
-    if [ -x "$PREFIX/bin/derper" ] && [ "$(cat "$PREFIX/bin/.derper-version" 2>/dev/null)" = "$DERPER_VERSION" ]; then
+    if [ -x "$BIN_RELAY" ] && [ "$(cat "$RELAY_VERSION_FILE" 2>/dev/null)" = "$DERPER_VERSION" ]; then
         ok "中继程序已是 $DERPER_VERSION"
         return
     fi
-    step "编译中继程序（Tailscale derper $DERPER_VERSION，第一次要几分钟）…"
-    build_go_tool "$arch" "$tmp" "tailscale.com/cmd/derper@v$DERPER_VERSION" derper
-    echo "$DERPER_VERSION" > "$PREFIX/bin/.derper-version"
+    step "编译中继程序 $DERPER_VERSION（第一次要几分钟）…"
+    build_go_tool "$arch" "$tmp" "tailscale.com/cmd/derper@v$DERPER_VERSION" derper "$BIN_RELAY" "中继程序"
+    echo "$DERPER_VERSION" > "$RELAY_VERSION_FILE"
     ok "中继程序已安装"
 }
 
 # 临时装一个 Go 编译（goproxy.cn、golang.google.cn 国内外都能访问），编完连缓存一起删
+# 参数：架构、临时目录、包、编出来的程序名、装到哪、提示里怎么称呼
 build_go_tool() {
-    local arch=$1 tmp=$2 pkg=$3 name=$4
+    local arch=$1 tmp=$2 pkg=$3 name=$4 dest=$5 label=$6
     local goroot="$tmp/go"
     if [ ! -x "$goroot/bin/go" ]; then
         local tarball="go${GO_VERSION}.linux-${arch}.tar.gz" sum="" host
@@ -156,9 +168,9 @@ build_go_tool() {
         GOPROXY="https://goproxy.cn,https://proxy.golang.org,direct" GOSUMDB="sum.golang.google.cn" \
         "$goroot/bin/go" install -ldflags="-s -w" "$pkg" > "$tmp/build-$name.log" 2>&1; then
         tail -20 "$tmp/build-$name.log" >&2
-        die "编译 $name 失败（内存小于 1 GB 的服务器可以先加 swap 再试）"
+        die "编译${label}失败（内存小于 1 GB 的服务器可以先加 swap 再试）"
     fi
-    install -m 755 "$tmp/bin/$name" "$PREFIX/bin/$name"
+    install -m 755 "$tmp/bin/$name" "$dest"
 }
 
 # ---------------------------------------------------------------- 证书
@@ -191,7 +203,8 @@ cert_fingerprint() { openssl x509 -in "$(cert_path)" -outform der | sha256sum | 
 
 write_env() {
     cat > "$ENV_FILE" <<EOF
-# PocketDesk 中继服务的设置（install.sh 写的；改了重新运行 install.sh 生效）
+# PocketDesk 中继服务的设置（安装时写的；要改用 pocketdesk-relay install --address … 这类选项重新安装）
+INSTALLED_VERSION="$RELAY_SCRIPT_VERSION"
 ADDRESS="$ADDRESS"
 CONTROL_PORT="$CONTROL_PORT"
 RELAY_PORT="$RELAY_PORT"
@@ -202,7 +215,7 @@ EOF
 write_config() {
     local server="https://$(url_host "$ADDRESS"):$CONTROL_PORT"
     cat > "$CONF/config.yaml" <<EOF
-# PocketDesk 中继服务：控制服务（Headscale）的配置，install.sh 生成，重新安装会覆盖
+# PocketDesk 中继服务：控制服务的配置，安装时生成，重新安装会覆盖
 server_url: $server
 listen_addr: "[::]:$CONTROL_PORT"
 tls_cert_path: $(cert_base).crt
@@ -268,7 +281,7 @@ write_derp_map() {
     local certname=$1 family=ipv4
     is_ipv6 "$ADDRESS" && family=ipv6
     cat > "$CONF/derp.yaml" <<EOF
-# PocketDesk 中继服务：只有这台服务器上的中继，install.sh 生成
+# PocketDesk 中继服务：只有这台服务器上的中继，安装时生成
 regions:
   900:
     regionid: 900
@@ -295,15 +308,15 @@ ProtectKernelTunables=true
 ProtectControlGroups=true
 RestrictSUIDSGID=true
 ReadWritePaths=$DATA"
-    cat > /etc/systemd/system/$UNIT_DERP.service <<EOF
+    cat > /etc/systemd/system/$UNIT_RELAY.service <<EOF
 [Unit]
-Description=PocketDesk relay (DERP)
+Description=PocketDesk relay
 After=network.target
 
 [Service]
 User=$SVC_USER
 Group=$SVC_USER
-ExecStart=$PREFIX/bin/derper -a=:$RELAY_PORT -http-port=-1 -stun-port=$STUN_PORT -hostname=$ADDRESS -certmode=manual -certdir=$DATA/relay/certs -c=$DATA/relay/derper.key -verify-client-url=https://127.0.0.1:$CONTROL_PORT/verify -verify-client-url-fail-open=false
+ExecStart=$BIN_RELAY -a=:$RELAY_PORT -http-port=-1 -stun-port=$STUN_PORT -hostname=$ADDRESS -certmode=manual -certdir=$DATA/relay/certs -c=$DATA/relay/derper.key -verify-client-url=https://127.0.0.1:$CONTROL_PORT/verify -verify-client-url-fail-open=false
 # 中继找控制服务核对设备走 https，信任的就是两边共用的那张自签证书
 Environment=SSL_CERT_FILE=$(cert_base).crt
 Restart=always
@@ -315,13 +328,13 @@ WantedBy=multi-user.target
 EOF
     cat > /etc/systemd/system/$UNIT_CTRL.service <<EOF
 [Unit]
-Description=PocketDesk relay (control server, Headscale)
-After=network.target $UNIT_DERP.service
+Description=PocketDesk relay control server
+After=network.target $UNIT_RELAY.service
 
 [Service]
 User=$SVC_USER
 Group=$SVC_USER
-ExecStart=$PREFIX/bin/headscale serve --config $CONF/config.yaml
+ExecStart=$BIN_CTRL serve --config $CONF/config.yaml
 Restart=always
 RestartSec=5
 RuntimeDirectory=pocketdesk-relay
@@ -374,7 +387,7 @@ retire_shared_key() {
         rm -f "$KEY_FILE"
         ok "原来共用的入网钥匙已作废（已经加入的设备不受影响）"
     else
-        warn "原来共用的入网钥匙没能作废：$(cat "$KEY_FILE")，可以手动 headscale preauthkeys expire"
+        warn "原来共用的入网钥匙没能作废（拿到旧服务器信息的人仍可加入设备），重新运行安装会再试"
     fi
 }
 
@@ -382,17 +395,55 @@ port_in_use() {
     local proto=$1 port=$2 out
     if [ "$proto" = tcp ]; then out=$(ss -Hltnp "sport = :$port" 2>/dev/null || true)
     else out=$(ss -Hlunp "sport = :$port" 2>/dev/null || true); fi
-    [ -n "$out" ] && ! grep -qE 'derper|headscale' <<<"$out"
+    [ -n "$out" ] && ! grep -qE 'relay-server|control-server|derper|headscale' <<<"$out"
+}
+
+# 2026-12-06 以前装的：服务叫 pocketdesk-relay-derper，程序叫 headscale、derper。改名接着用，不重新下载、编译
+migrate_old_names() {
+    if [ -f "/etc/systemd/system/$OLD_UNIT_RELAY.service" ]; then
+        systemctl disable --now "$OLD_UNIT_RELAY" 2>/dev/null || true
+        rm -f "/etc/systemd/system/$OLD_UNIT_RELAY.service"
+        systemctl daemon-reload
+    fi
+    if [ -x "$OLD_BIN_CTRL" ]; then mv -f "$OLD_BIN_CTRL" "$BIN_CTRL"; fi
+    if [ -x "$OLD_BIN_RELAY" ]; then mv -f "$OLD_BIN_RELAY" "$BIN_RELAY"; fi
+    if [ -f "$PREFIX/bin/.derper-version" ]; then mv -f "$PREFIX/bin/.derper-version" "$RELAY_VERSION_FILE"; fi
 }
 
 open_firewall() {
+    close_firewall    # 上次安装加的先删掉（端口可能改了）
+    local r added=() rules=("$CONTROL_PORT/tcp" "$RELAY_PORT/tcp" "$STUN_PORT/udp")
     if command -v ufw >/dev/null && ufw status 2>/dev/null | grep -q "Status: active"; then
-        ufw allow "$CONTROL_PORT/tcp" >/dev/null && ufw allow "$RELAY_PORT/tcp" >/dev/null && ufw allow "$STUN_PORT/udp" >/dev/null
+        for r in "${rules[@]}"; do
+            if ufw show added 2>/dev/null | grep -qx "ufw allow $r"; then continue; fi
+            ufw allow "$r" >/dev/null && added+=("$r")
+        done
+        if [ ${#added[@]} -gt 0 ]; then echo "ufw ${added[*]}" > "$FIREWALL_FILE"; fi
         ok "已在 ufw 里放开端口"
     elif command -v firewall-cmd >/dev/null && firewall-cmd --state >/dev/null 2>&1; then
-        firewall-cmd -q --permanent --add-port="$CONTROL_PORT/tcp" --add-port="$RELAY_PORT/tcp" --add-port="$STUN_PORT/udp" && firewall-cmd -q --reload
+        for r in "${rules[@]}"; do
+            if firewall-cmd -q --permanent --query-port="$r" 2>/dev/null; then continue; fi
+            firewall-cmd -q --permanent --add-port="$r" && added+=("$r")
+        done
+        firewall-cmd -q --reload
+        if [ ${#added[@]} -gt 0 ]; then echo "firewalld ${added[*]}" > "$FIREWALL_FILE"; fi
         ok "已在 firewalld 里放开端口"
     fi
+}
+
+# 删掉安装时加的防火墙规则（只删记下的，原来就有的不动）
+close_firewall() {
+    [ -s "$FIREWALL_FILE" ] || return 0
+    local kind rules r
+    read -r kind rules < "$FIREWALL_FILE" || true
+    case "$kind" in
+        ufw)
+            for r in $rules; do ufw delete allow "$r" >/dev/null 2>&1 || true; done ;;
+        firewalld)
+            for r in $rules; do firewall-cmd -q --permanent --remove-port="$r" 2>/dev/null || true; done
+            firewall-cmd -q --reload 2>/dev/null || true ;;
+    esac
+    rm -f "$FIREWALL_FILE"
 }
 
 ensure_qrencode() {
@@ -402,16 +453,62 @@ ensure_qrencode() {
     elif command -v dnf >/dev/null; then dnf install -y -q qrencode >/dev/null 2>&1 || true
     elif command -v yum >/dev/null; then yum install -y -q qrencode >/dev/null 2>&1 || true
     fi
+    if command -v qrencode >/dev/null; then touch "$QR_MARK"; fi
+}
+
+# 把这个脚本装成 pocketdesk-relay 命令。curl | bash 时脚本不在文件里，从官网再取一份
+install_cli() {
+    local src="${BASH_SOURCE[0]:-}"
+    mkdir -p "$(dirname "$CLI")"
+    if [ -n "$src" ] && [ -f "$src" ]; then
+        if [ "$(readlink -f -- "$src")" != "$(readlink -f -- "$CLI")" ]; then cp -- "$src" "$CLI.new"; fi
+    elif ! { curl -fsSL --retry 2 --max-time 60 -o "$CLI.new" "$SCRIPT_URL?t=$(date +%s)" && bash -n "$CLI.new"; }; then
+        rm -f "$CLI.new"
+        warn "pocketdesk-relay 命令没有装上（下载失败），管理时用：curl -fsSL $SCRIPT_URL | sudo bash -s <命令>"
+        return 0
+    fi
+    # 换成新文件（不覆盖原文件）：正在运行的旧命令照常读完
+    if [ -f "$CLI.new" ]; then chmod 755 "$CLI.new" && mv -f "$CLI.new" "$CLI"; fi
+    local secure
+    secure=$(grep -rhsE '^[[:space:]]*Defaults[[:space:]].*secure_path' /etc/sudoers /etc/sudoers.d 2>/dev/null | tail -1 || true)
+    if [ -n "$secure" ] && [[ $secure != */usr/local/bin* ]] && [ ! -e "$CLI_LINK" ]; then ln -s "$CLI" "$CLI_LINK"; fi
+}
+
+# 装好了才能用的命令先查一下；旧版本（服务名改之前）装的提示先更新
+installed_or_die() {
+    [ -f "$ENV_FILE" ] && [ -f "/etc/systemd/system/$UNIT_CTRL.service" ] || die "还没安装。安装：curl -fsSL $SCRIPT_URL | sudo bash"
+    if [ ! -f "/etc/systemd/system/$UNIT_RELAY.service" ] && [ -f "/etc/systemd/system/$OLD_UNIT_RELAY.service" ]; then
+        die "这台服务器装的是旧版本，先更新：curl -fsSL $SCRIPT_URL | sudo bash"
+    fi
+    load_env
+}
+
+# 问一句，回答 y 才继续；没有终端时（脚本里调用）要加 -y
+confirm() {
+    local ans=""
+    ( exec </dev/tty ) 2>/dev/null || die "没有终端可以确认，确定要执行的话加 -y"
+    printf '%s [y/N] ' "$1" >/dev/tty
+    read -r ans </dev/tty || true
+    [[ $ans =~ ^[Yy] ]]
+}
+
+state_text() {
+    case "$(systemctl is-active "$1" 2>/dev/null || true)" in
+        active) echo "运行中" ;;
+        activating) echo "正在启动" ;;
+        failed) echo "出错，查看日志：sudo pocketdesk-relay logs" ;;
+        *) echo "未运行" ;;
+    esac
 }
 
 # ---------------------------------------------------------------- 命令
 
 cmd_install() {
-    need_root "$@"
+    need_root
     need_systemd
-    command -v curl >/dev/null || die "缺 curl"
+    command -v curl >/dev/null || die "缺少 curl"
     load_env
-    local old_address="$ADDRESS"
+    local old_address="$ADDRESS" old_control_port="$CONTROL_PORT"
     while [ $# -gt 0 ]; do
         case "$1" in
             --address) ADDRESS=${2:-}; shift 2 ;;
@@ -419,7 +516,7 @@ cmd_install() {
             --relay-port) RELAY_PORT=${2:-}; shift 2 ;;
             --stun-port) STUN_PORT=${2:-}; shift 2 ;;
             --mirror) MIRROR=${2:-}; shift 2 ;;
-            *) die "不认识的选项：$1（bash $0 help 看用法）" ;;
+            *) die "不认识的选项：$1（查看用法：pocketdesk-relay help）" ;;
         esac
     done
     for p in "$CONTROL_PORT" "$RELAY_PORT" "$STUN_PORT"; do valid_port "$p" || die "端口不对：$p"; done
@@ -428,15 +525,19 @@ cmd_install() {
     if [ -z "$ADDRESS" ]; then
         step "检测公网 IP…"
         ADDRESS=$(detect_address)
-        [ -n "$ADDRESS" ] || die "检测不到公网 IP，用 --address <IP> 写上"
+        [ -n "$ADDRESS" ] || die "检测不到公网 IP，用 --address <IP> 指定"
         ok "公网 IP：$ADDRESS（不对的话用 --address 重新运行）"
     fi
     is_ipv4 "$ADDRESS" || is_ipv6 "$ADDRESS" || die "--address 要写成 IP（例如 39.96.58.55），暂不支持域名"
-    if [ -n "$old_address" ] && [ "$old_address" != "$ADDRESS" ]; then
-        warn "地址从 $old_address 改成了 $ADDRESS：已经添加过这个中继的电脑、手机要删掉后重新添加"
+    local info_changed=0
+    if [ -n "$old_address" ] && { [ "$old_address" != "$ADDRESS" ] || [ "$old_control_port" != "$CONTROL_PORT" ]; }; then
+        info_changed=1
+        warn "地址或控制服务端口改了，服务器信息随之改变：已经添加过这个中继的电脑、手机要删掉后重新添加"
     fi
 
-    systemctl stop $UNIT_CTRL $UNIT_DERP 2>/dev/null || true
+    systemctl stop $UNIT_CTRL $UNIT_RELAY 2>/dev/null || true
+    mkdir -p "$PREFIX/bin"
+    migrate_old_names
     port_in_use tcp "$CONTROL_PORT" && die "TCP 端口 $CONTROL_PORT 已被别的程序占用，换一个：--control-port"
     port_in_use tcp "$RELAY_PORT" && die "TCP 端口 $RELAY_PORT 已被别的程序占用，换一个：--relay-port"
     port_in_use udp "$STUN_PORT" && die "UDP 端口 $STUN_PORT 已被别的程序占用，换一个：--stun-port"
@@ -446,9 +547,8 @@ cmd_install() {
     # 编译要几百 MB，不放 /tmp（有的系统 /tmp 在内存里）
     WORK=$(mktemp -d /var/tmp/pocketdesk-relay.XXXXXX)
     trap 'rm -rf "$WORK"' EXIT
-    mkdir -p "$PREFIX/bin"
-    install_headscale "$arch" "$WORK"
-    install_derper "$arch" "$WORK"
+    install_control "$arch" "$WORK"
+    install_relay "$arch" "$WORK"
 
     step "写配置…"
     id -u "$SVC_USER" >/dev/null 2>&1 || useradd --system --no-create-home --home-dir "$DATA" --shell /usr/sbin/nologin "$SVC_USER"
@@ -465,98 +565,257 @@ cmd_install() {
     step "启动控制服务…"
     systemctl enable -q $UNIT_CTRL
     systemctl restart $UNIT_CTRL
-    wait_health || die "控制服务没有启动：journalctl -u $UNIT_CTRL"
+    wait_health || die "控制服务没有启动，查看日志：journalctl -u $UNIT_CTRL"
     ensure_user
     ensure_apikey
     retire_shared_key
 
     step "启动中继…"
-    systemctl enable -q $UNIT_DERP
-    systemctl restart $UNIT_DERP
+    systemctl enable -q $UNIT_RELAY
+    systemctl restart $UNIT_RELAY
     sleep 1
-    systemctl is-active -q $UNIT_DERP || die "中继没有启动：journalctl -u $UNIT_DERP"
+    systemctl is-active -q $UNIT_RELAY || die "中继没有启动，查看日志：journalctl -u $UNIT_RELAY"
     open_firewall
     ensure_qrencode
-    ok "中继服务已启动"
+    install_cli
+    ok "中继服务已启动（$RELAY_SCRIPT_VERSION）"
+
+    # 更新（pocketdesk-relay update）且服务器信息没变：不再打印一遍
+    if [ -n "${PD_UPDATING:-}" ] && [ $info_changed = 0 ]; then
+        echo "服务器信息不变，已添加这个中继的电脑、手机不用重新添加"
+        return
+    fi
     echo
     cmd_info
     echo
     bold "还要做一件事：在云服务器的安全组（防火墙）里放开这三个端口，入方向："
     echo "  TCP $CONTROL_PORT   TCP $RELAY_PORT   UDP $STUN_PORT"
+    echo
+    echo "以后用 pocketdesk-relay 命令管理，例如 sudo pocketdesk-relay status；全部命令：pocketdesk-relay help"
 }
 
 cmd_info() {
-    [ -f "$ENV_FILE" ] && [ -s "$APIKEY_FILE" ] || die "还没安装：bash $0"
-    load_env
-    local pin text server
+    need_root
+    installed_or_die
+    [ -s "$APIKEY_FILE" ] || die "还没安装。安装：curl -fsSL $SCRIPT_URL | sudo bash"
+    local pin tls admin host text qr
     pin=$(noise_key || true)
-    [ ${#pin} = 64 ] || die "读不到控制服务的公钥，服务在运行吗？bash $0 status"
-    server="https://$(url_host "$ADDRESS"):$CONTROL_PORT"
-    server=${server//\[/%5B}; server=${server//\]/%5D}
-    # pin：控制服务的 Noise 公钥；tls：证书指纹；admin：管理钥匙（只给电脑，手机拿到的是电脑给它开的入网钥匙）
-    text="pocketdesk://relay?server=$server&pin=$pin&tls=$(cert_fingerprint)&admin=$(cat "$APIKEY_FILE")"
-    bold "服务器信息（在 PocketDesk 电脑端「中继 › 添加中继」粘贴，或用手机扫下面的二维码）："
+    [ ${#pin} = 64 ] || die "读不到控制服务的公钥，查看运行状态：sudo pocketdesk-relay status"
+    tls=$(cert_fingerprint)
+    admin=$(cat "$APIKEY_FILE")
+    host="$(url_host "$ADDRESS"):$CONTROL_PORT"
+    host=${host//\[/%5B}; host=${host//\]/%5D}
+    # 完整版（电脑粘贴）：pin 控制服务的 Noise 公钥、tls 证书指纹、admin 管理钥匙（只给电脑，手机拿到的是电脑给它开的入网钥匙）
+    text="pocketdesk://relay?server=https://$host&pin=$pin&tls=$tls&admin=$admin"
+    # 二维码（手机扫）用短的：不带 pin（手机经按指纹核对的 https 向服务器取）、server 不写协议、十六进制大写
+    # （二维码里大写十六进制按字母数字模式编码），比完整版小两圈，好扫。两端解析见 RelayServerInfo.swift
+    qr="pocketdesk://relay?server=$host&tls=${tls^^}&admin=$admin"
+    bold "服务器信息（在 PocketDesk 电脑端「中继 › 添加中继」里粘贴）："
     echo
     echo "$text"
     echo
     if command -v qrencode >/dev/null; then
+        bold "或用手机扫码添加（PocketDesk 手机端「设置 › 中继 › 添加中继」）："
         # 白底黑块：深色终端里也扫得出
-        qrencode -t ANSIUTF8 -m 2 "$text"
+        qrencode -t ANSIUTF8 -m 2 "$qr"
     else
-        echo "（装了 qrencode 就会在这里显示二维码：apt install qrencode）"
+        echo "（安装 qrencode 后这里会显示二维码：apt install qrencode）"
     fi
-    warn "服务器信息里有管理钥匙，拿到它的人能管理这个中继（加入、移除设备），只发给自己"
+    warn "服务器信息和二维码里有管理钥匙，拿到的人能管理这个中继（加入、移除设备），只发给自己"
 }
 
 cmd_status() {
-    need_root "$@"
-    load_env
-    local u
-    for u in $UNIT_CTRL $UNIT_DERP; do
-        printf '%-32s %s\n' "$u" "$(systemctl is-active $u 2>/dev/null || true)"
-    done
-    [ -n "$ADDRESS" ] && echo "地址：$ADDRESS  端口：TCP $CONTROL_PORT、TCP $RELAY_PORT、UDP $STUN_PORT"
-    if [ -x "$PREFIX/bin/headscale" ] && systemctl is-active -q $UNIT_CTRL; then
-        local online
-        online=$(hs nodes list -o json-line 2>/dev/null | grep -o '"online":true' | wc -l || true)
-        echo "在线设备：$online"
+    need_root
+    installed_or_die
+    local devices="" total online json
+    if systemctl is-active -q $UNIT_CTRL; then
+        json=$(hs nodes list -o json-line 2>/dev/null || true)
+        total=$(grep -o '"machine_key"' <<<"$json" | wc -l || true)
+        online=$(grep -o '"online":true' <<<"$json" | wc -l || true)
+        devices="$((total)) 台，$((online)) 台在线"
     fi
+    bold "PocketDesk 中继服务 ${INSTALLED_VERSION:-$RELAY_SCRIPT_VERSION}"
+    echo "  控制服务  $(state_text $UNIT_CTRL)"
+    echo "  中继      $(state_text $UNIT_RELAY)"
+    echo "  地址      $ADDRESS"
+    echo "  端口      TCP $CONTROL_PORT、TCP $RELAY_PORT、UDP $STUN_PORT"
+    if [ -n "$devices" ]; then echo "  设备      $devices"; fi
+    echo
+    echo "服务器信息和二维码：sudo pocketdesk-relay info"
 }
 
 cmd_devices() {
-    need_root "$@"
-    hs nodes list
+    need_root
+    installed_or_die
+    systemctl is-active -q $UNIT_CTRL || die "控制服务未运行，查看日志：sudo pocketdesk-relay logs"
+    local json
+    json=$(hs nodes list -o json 2>/dev/null) || die "读不到设备列表，查看日志：sudo pocketdesk-relay logs"
+    # 只列用得上的几列；没有 python3 的系统显示控制服务自带的表
+    if ! command -v python3 >/dev/null; then hs nodes list; return; fi
+    python3 -c '
+import json, sys, time, unicodedata
+nodes = json.loads(sys.argv[1] or "[]") or []
+if not nodes:
+    print("还没有设备加入"); sys.exit()
+def width(s): return sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in s)
+def pad(s, w): return s + " " * (w - width(s))
+rows = [("编号", "名称", "地址", "状态", "最后在线")]
+for n in nodes:
+    ip = next((a for a in n.get("ip_addresses", []) if "." in a), "")
+    seen = (n.get("last_seen") or {}).get("seconds")
+    rows.append((str(n.get("id", "")), n.get("given_name") or n.get("name", ""), ip,
+                 "在线" if n.get("online") else "离线",
+                 time.strftime("%Y-%m-%d %H:%M", time.localtime(int(seen))) if seen else "-"))
+ws = [max(width(r[i]) for r in rows) for i in range(5)]
+for r in rows: print("  ".join(pad(c, ws[i]) for i, c in enumerate(r)).rstrip())
+' "$json"
+}
+
+cmd_logs() {
+    need_root
+    if [ "${1:-}" = "-f" ]; then
+        journalctl -u $UNIT_CTRL -u $UNIT_RELAY -n 50 -f
+    else
+        journalctl -u $UNIT_CTRL -u $UNIT_RELAY -n 200 --no-pager
+    fi
+}
+
+cmd_restart() {
+    need_root
+    installed_or_die
+    step "重启中继服务…"
+    systemctl restart $UNIT_CTRL
+    wait_health || die "控制服务没有启动，查看日志：sudo pocketdesk-relay logs"
+    systemctl restart $UNIT_RELAY
+    sleep 1
+    systemctl is-active -q $UNIT_RELAY || die "中继没有启动，查看日志：sudo pocketdesk-relay logs"
+    ok "已重启，已连接的设备会自动重连"
+}
+
+# 从官网取最新的脚本，和装着的不一样才重新安装（设置、钥匙、设备、服务器信息都保留）
+cmd_update() {
+    need_root
+    installed_or_die
+    local force=0 a args=()
+    for a in "$@"; do
+        if [ "$a" = "--force" ]; then force=1; else args+=("$a"); fi
+    done
+    WORK=$(mktemp -d /var/tmp/pocketdesk-relay.XXXXXX)
+    trap 'rm -rf "$WORK"' EXIT
+    step "检查更新…"
+    curl -fsSL --retry 2 --max-time 60 -o "$WORK/install.sh" "$SCRIPT_URL?t=$(date +%s)" || die "无法获取新版本：$SCRIPT_URL"
+    bash -n "$WORK/install.sh" && grep -q '^RELAY_SCRIPT_VERSION=' "$WORK/install.sh" || die "下载的文件不完整，稍后再试"
+    local new
+    new=$(sed -n 's/^RELAY_SCRIPT_VERSION="\([^"]*\)".*/\1/p' "$WORK/install.sh" | head -1)
+    if [ $force = 0 ] && [ ${#args[@]} = 0 ] && [ -f "$CLI" ] && cmp -s "$WORK/install.sh" "$CLI"; then
+        ok "已是最新版本（$new）"
+        return
+    fi
+    # 版本号是日期（2026.12.06），按字符串比；官网上的比装着的旧（缓存没刷新这类）不降级
+    if [ $force = 0 ] && [ -n "${INSTALLED_VERSION:-}" ] && [[ $new < $INSTALLED_VERSION ]]; then
+        ok "已是最新版本（装着的 $INSTALLED_VERSION，官网上的 $new）"
+        return
+    fi
+    step "更新到 $new，中继服务会重启几秒，已连接的设备会自动重连"
+    PD_UPDATING=1 bash "$WORK/install.sh" install ${args[@]+"${args[@]}"}
 }
 
 cmd_uninstall() {
-    need_root "$@"
-    local purge=0
-    [ "${1:-}" = "--purge" ] && purge=1
-    systemctl disable --now $UNIT_CTRL $UNIT_DERP 2>/dev/null || true
-    rm -f /etc/systemd/system/$UNIT_CTRL.service /etc/systemd/system/$UNIT_DERP.service
-    systemctl daemon-reload
-    rm -rf "$PREFIX"
-    if [ $purge = 1 ]; then
-        rm -rf "$CONF" "$DATA"
-        userdel "$SVC_USER" 2>/dev/null || true
-        ok "已卸载，数据已删除（原来的服务器信息作废）"
-    else
-        ok "已卸载；数据留在 $CONF、$DATA，重新安装后服务器信息不变（彻底删除：bash $0 uninstall --purge）"
+    need_root
+    local purge=0 yes=0 a
+    for a in "$@"; do
+        case "$a" in
+            --purge) purge=1 ;;
+            -y|--yes) yes=1 ;;
+            *) die "不认识的选项：$a（查看用法：pocketdesk-relay help）" ;;
+        esac
+    done
+    if [ $purge = 1 ] && [ $yes = 0 ]; then
+        confirm "将删除中继服务的程序、配置和全部数据，原来的服务器信息作废，已添加这个中继的电脑、手机都要重新添加。继续？" ||
+            { echo "已取消"; exit 1; }
     fi
-    echo "防火墙、安全组里放开的端口要的话自己关掉"
+    if [ ! -f "$ENV_FILE" ] && [ ! -d "$PREFIX" ] && [ ! -f "/etc/systemd/system/$UNIT_CTRL.service" ]; then
+        ok "这台服务器没有安装中继服务"
+        return
+    fi
+    load_env
+    local qr_hint=0
+    [ -f "$QR_MARK" ] && qr_hint=1
+    systemctl disable --now $UNIT_CTRL $UNIT_RELAY $OLD_UNIT_RELAY 2>/dev/null || true
+    rm -f "/etc/systemd/system/$UNIT_CTRL.service" "/etc/systemd/system/$UNIT_RELAY.service" "/etc/systemd/system/$OLD_UNIT_RELAY.service"
+    systemctl daemon-reload
+    systemctl reset-failed $UNIT_CTRL $UNIT_RELAY $OLD_UNIT_RELAY 2>/dev/null || true
+    close_firewall
+    rm -rf "$PREFIX" /var/tmp/pocketdesk-relay.*
+    if [ -L "$CLI_LINK" ] && [ "$(readlink "$CLI_LINK")" = "$CLI" ]; then rm -f "$CLI_LINK"; fi
+    rm -f "$CLI"
+    if [ $purge = 1 ]; then
+        rm -rf "$CONF" "$DATA" "$RUN"
+        userdel "$SVC_USER" 2>/dev/null || true
+        groupdel "$SVC_USER" 2>/dev/null || true
+        ok "已彻底删除：程序、服务、配置、数据、系统用户 $SVC_USER、pocketdesk-relay 命令、安装时放开的防火墙端口"
+    else
+        ok "已卸载：程序、服务、pocketdesk-relay 命令、安装时放开的防火墙端口"
+        echo "配置和数据保留在 $CONF、$DATA，重新安装后服务器信息不变"
+        echo "彻底删除：curl -fsSL $SCRIPT_URL | sudo bash -s uninstall --purge"
+    fi
+    if [ -n "${CONTROL_PORT:-}" ]; then
+        echo "云服务器安全组里放开的端口（TCP $CONTROL_PORT、TCP $RELAY_PORT、UDP $STUN_PORT）要在云服务商控制台里删除"
+    fi
+    if [ $qr_hint = 1 ]; then echo "qrencode 是安装时装的，不再需要可以用系统的包管理器卸载"; fi
 }
 
-cmd_help() { awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"; }
+cmd_version() {
+    echo "PocketDesk 中继服务 $RELAY_SCRIPT_VERSION（控制服务程序 $HEADSCALE_VERSION，中继程序 $DERPER_VERSION）"
+}
 
-cmd=${1:-install}
-[ $# -gt 0 ] && shift
+cmd_help() {
+    cat <<EOF
+PocketDesk 中继服务 $RELAY_SCRIPT_VERSION
+
+用法：sudo pocketdesk-relay <命令>
+
+  status               运行状态、地址、端口、设备数
+  info                 服务器信息和二维码（添加中继时用）
+  devices              加入的设备
+  logs [-f]            最近的日志（-f 持续显示新日志）
+  restart              重启中继服务
+  update               更新到最新版本，服务器信息、设备不变
+  install [选项]       重新安装，可修改地址、端口
+  uninstall            卸载，保留配置和数据（重新安装后服务器信息不变）
+  uninstall --purge    彻底删除，不留任何文件（服务器信息作废）
+  version              版本
+  help                 显示这段说明
+
+安装选项：
+  --address <IP>         电脑、手机访问这台服务器用的公网 IP，默认自动检测
+  --control-port <端口>  控制服务 TCP 端口，默认 50080
+  --relay-port <端口>    中继 TCP 端口，默认 50443
+  --stun-port <端口>     打洞探测 UDP 端口，默认 3478
+  --mirror <前缀>        下载 GitHub 文件时加在网址前的加速前缀（服务器访问 GitHub 慢时用）
+  修改地址或控制服务端口后服务器信息会变，已添加的电脑、手机要重新添加
+
+第一次安装：curl -fsSL $SCRIPT_URL | sudo bash
+EOF
+}
+
+# 装成命令（pocketdesk-relay）时不带参数显示帮助；curl | bash、bash install.sh 不带参数是安装
+if [ $# -eq 0 ]; then
+    if [ "$(basename -- "$0")" = "pocketdesk-relay" ]; then set -- help; else set -- install; fi
+fi
+cmd=$1
+shift
 case "$cmd" in
     install) cmd_install "$@" ;;
-    info) need_root "$@"; cmd_info ;;
-    status) cmd_status "$@" ;;
-    devices) cmd_devices "$@" ;;
+    update|upgrade) cmd_update "$@" ;;
+    status) cmd_status ;;
+    info) cmd_info ;;
+    devices) cmd_devices ;;
+    logs) cmd_logs "$@" ;;
+    restart) cmd_restart ;;
     uninstall) cmd_uninstall "$@" ;;
+    version|--version|-v) cmd_version ;;
     help|-h|--help) cmd_help ;;
     --*) cmd_install "$cmd" "$@" ;;
-    *) die "不认识的命令：$cmd（bash $0 help 看用法）" ;;
+    *) die "不认识的命令：$cmd（查看用法：pocketdesk-relay help）" ;;
 esac
