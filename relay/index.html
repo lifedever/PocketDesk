@@ -73,7 +73,7 @@
       <h2 id="install"><span class="doc-step">2</span>安装</h2>
       <p>登录服务器，运行：</p>
       <div class="doc-code"><pre><code id="relay-install">curl -fsSL https://www.lifedever.com/PocketDesk/relay/install.sh | sudo bash</code></pre><button type="button" class="copy-btn" command="--copy" commandfor="relay-install" data-copied-text="已拷贝" data-failed-text="拷贝失败">拷贝</button></div>
-      <p>安装完成后，终端显示服务器信息（pocketdesk://relay? 开头的一行）和二维码。首次安装需要编译程序，耗时几分钟。</p>
+      <p>安装完成后，终端显示服务器信息（pocketdesk://relay? 开头的一行），在电脑上添加中继时粘贴。首次安装需要编译程序，耗时几分钟。</p>
       <p>公网 IP 由脚本自动检测。检测结果不对时，用 --address 指定后重新运行：</p>
       <div class="doc-code"><pre><code id="relay-install-address">curl -fsSL https://www.lifedever.com/PocketDesk/relay/install.sh | sudo bash -s -- --address &lt;公网IP&gt;</code></pre><button type="button" class="copy-btn" command="--copy" commandfor="relay-install-address" data-copied-text="已拷贝" data-failed-text="拷贝失败">拷贝</button></div>
       <h3 id="options">可选参数</h3>
@@ -84,12 +84,12 @@
       <div class="doc-code"><pre><code id="relay-docker-compose">curl -fsSLO https://www.lifedever.com/PocketDesk/relay/docker-compose.yml &amp;&amp; docker compose up -d &amp;&amp; docker exec pocketdesk-relay pocketdesk-relay info</code></pre><button type="button" class="copy-btn" command="--copy" commandfor="relay-docker-compose" data-copied-text="已拷贝" data-failed-text="拷贝失败">拷贝</button></div>
       <p>不用 docker compose 时：</p>
       <div class="doc-code"><pre><code id="relay-docker-run">docker run -d --name pocketdesk-relay --restart unless-stopped --network host -v pocketdesk-relay:/data ghcr.io/lifedever/pocketdesk-relay &amp;&amp; docker exec pocketdesk-relay pocketdesk-relay info</code></pre><button type="button" class="copy-btn" command="--copy" commandfor="relay-docker-run" data-copied-text="已拷贝" data-failed-text="拷贝失败">拷贝</button></div>
-      <p>启动完成后显示服务器信息和二维码（上面的命令最后一步就是它）。之后再看服务器信息：</p>
+      <p>启动完成后显示服务器信息（上面的命令最后一步）。之后再看：</p>
       <div class="doc-code"><pre><code id="relay-docker-info">docker exec -it pocketdesk-relay pocketdesk-relay info</code></pre><button type="button" class="copy-btn" command="--copy" commandfor="relay-docker-info" data-copied-text="已拷贝" data-failed-text="拷贝失败">拷贝</button></div>
       <div class="doc-callout note"><strong>提示</strong>管理命令和下面「常用命令」一样，把 sudo 换成 docker exec -it pocketdesk-relay，例如 docker exec -it pocketdesk-relay pocketdesk-relay status。公网 IP 检测不对时，用环境变量 PD_ADDRESS 指定。配置和设备登记保存在数据卷 pocketdesk-relay 中，更新镜像、重建容器后服务器信息不变。</div>
 
       <h2 id="add"><span class="doc-step">3</span>添加到 PocketDesk</h2>
-      <div class="doc-table"><table><thead><tr><th>对象</th><th>操作</th></tr></thead><tbody><tr><td>电脑</td><td>PocketDesk 主界面 › 中继 › 添加中继，粘贴服务器信息。剪贴板中已有服务器信息时自动填入。</td></tr><tr><td>手机</td><td>已配对的手机下次连接电脑时自动同步。无法连接电脑时，在手机上添加：设置 › 中继 › 添加中继，扫描二维码或粘贴服务器信息。</td></tr><tr><td>多个中继</td><td>可在多台服务器上分别安装并全部添加。电脑同时连接所有中继，手机同一时间使用其中一个，在「设置 › 中继」或远程画面的快速面板中切换。</td></tr></tbody></table></div>
+      <div class="doc-table"><table><thead><tr><th>对象</th><th>操作</th></tr></thead><tbody><tr><td>电脑</td><td>PocketDesk 主界面 › 中继 › 添加中继，粘贴服务器信息。剪贴板中已有服务器信息时自动填入。</td></tr><tr><td>手机</td><td>已配对的手机下次连接电脑时自动同步，手机上不用添加。</td></tr><tr><td>多个中继</td><td>可在多台服务器上分别安装并全部添加。电脑同时连接所有中继，手机同一时间使用其中一个，在「设置 › 中继」或远程画面的快速面板中切换。</td></tr></tbody></table></div>
 
       <h2 id="host">用电脑当中继</h2>
       <p>没有云服务器时，可以用一台常开的电脑当中继：PocketDesk 主界面 › 中继 › 这台电脑当中继，填写对外地址后启动。启动后和云服务器上的中继一样，显示在手机的中继列表中。</p>
@@ -97,7 +97,7 @@
 
       <h2 id="commands">常用命令</h2>
       <p>安装后，在服务器上用 pocketdesk-relay 命令管理中继服务：</p>
-      <div class="doc-table"><table><thead><tr><th>命令</th><th>说明</th></tr></thead><tbody><tr><td><code>sudo pocketdesk-relay status</code></td><td>查看运行状态、地址、端口和设备数</td></tr><tr><td><code>sudo pocketdesk-relay info</code></td><td>显示服务器信息和二维码</td></tr><tr><td><code>sudo pocketdesk-relay devices</code></td><td>列出加入的设备</td></tr><tr><td><code>sudo pocketdesk-relay address</code></td><td>查看当前地址和服务器可用的地址，加 IP 换成这个地址</td></tr><tr><td><code>sudo pocketdesk-relay logs</code></td><td>查看最近的日志，加 -f 持续显示</td></tr><tr><td><code>sudo pocketdesk-relay restart</code></td><td>重启中继服务</td></tr><tr><td><code>sudo pocketdesk-relay update</code></td><td>更新到最新版本，服务器信息和设备不变</td></tr><tr><td><code>sudo pocketdesk-relay install --control-port &lt;端口&gt;</code></td><td>修改端口后重新安装</td></tr><tr><td><code>pocketdesk-relay help</code></td><td>显示全部命令和参数</td></tr></tbody></table></div>
+      <div class="doc-table"><table><thead><tr><th>命令</th><th>说明</th></tr></thead><tbody><tr><td><code>sudo pocketdesk-relay status</code></td><td>查看运行状态、地址、端口和设备数</td></tr><tr><td><code>sudo pocketdesk-relay info</code></td><td>显示服务器信息</td></tr><tr><td><code>sudo pocketdesk-relay devices</code></td><td>列出加入的设备</td></tr><tr><td><code>sudo pocketdesk-relay address</code></td><td>查看当前地址和服务器可用的地址，加 IP 换成这个地址</td></tr><tr><td><code>sudo pocketdesk-relay logs</code></td><td>查看最近的日志，加 -f 持续显示</td></tr><tr><td><code>sudo pocketdesk-relay restart</code></td><td>重启中继服务</td></tr><tr><td><code>sudo pocketdesk-relay update</code></td><td>更新到最新版本，服务器信息和设备不变</td></tr><tr><td><code>sudo pocketdesk-relay install --control-port &lt;端口&gt;</code></td><td>修改端口后重新安装</td></tr><tr><td><code>pocketdesk-relay help</code></td><td>显示全部命令和参数</td></tr></tbody></table></div>
       <div class="doc-callout note"><strong>提示</strong>较早安装的服务器没有这个命令，重新运行一次安装命令后可用，服务器信息不变。</div>
 
       <h2 id="uninstall">卸载</h2>

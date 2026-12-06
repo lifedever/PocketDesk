@@ -29,7 +29,7 @@ curl -fsSL https://www.lifedever.com/PocketDesk/relay/install.sh | sudo bash -s 
 
 也可以把 `install.sh` 拷到服务器上运行 `sudo bash install.sh`，效果一样。
 
-装好后终端里会打印「服务器信息」（`pocketdesk://relay?...` 开头的一行，电脑粘贴用）和二维码（手机扫码用），并装上管理命令 `pocketdesk-relay`。
+装好后终端里会打印「服务器信息」（`pocketdesk://relay?...` 开头的一行，在电脑上添加中继时粘贴），并装上管理命令 `pocketdesk-relay`。
 
 国内服务器连 GitHub 慢、下载失败时，可以用 `--mirror <加速前缀>`，下载失败也会自动改为从源码编译。
 
@@ -52,7 +52,7 @@ curl -fsSL https://www.lifedever.com/PocketDesk/relay/install.sh | sudo bash -s 
 ```bash
 curl -fsSLO https://www.lifedever.com/PocketDesk/relay/docker-compose.yml   # 就是 docker/docker-compose.yml
 docker compose up -d
-docker exec pocketdesk-relay pocketdesk-relay info      # 等中继启动完成，显示服务器信息和二维码
+docker exec pocketdesk-relay pocketdesk-relay info      # 等中继启动完成，显示服务器信息
 ```
 
 不用 docker compose：
@@ -76,14 +76,14 @@ docker exec pocketdesk-relay pocketdesk-relay info
 
 ## 加到 PocketDesk
 
-- **电脑**：PocketDesk 主界面 › 中继 › 添加中继，粘贴服务器信息（剪贴板里有的话打开就填好了）。配对过的手机下次连上这台电脑时会自动拿到
-- **手机**（不在电脑旁时）：设置 › 中继 › 添加中继，扫二维码或粘贴
+- **电脑**：PocketDesk 主界面 › 中继 › 添加中继，粘贴服务器信息（剪贴板里有的话打开就填好了）
+- **手机**：不用添加。配对过的手机下次连接这台电脑时自动同步，电脑给每台手机单独开一把入网钥匙
 
 ## 常用命令
 
 ```bash
 sudo pocketdesk-relay status      # 运行状态、地址、端口、设备数
-sudo pocketdesk-relay info        # 服务器信息和二维码
+sudo pocketdesk-relay info        # 服务器信息
 sudo pocketdesk-relay devices     # 加入的设备
 sudo pocketdesk-relay address     # 当前地址和这台机器可用的地址（公网 IPv4、公网 IPv6、局域网）
 sudo pocketdesk-relay address <IP>   # 换成这个地址（服务器信息会变；换回用过的地址时服务器信息和原来一样）
@@ -133,7 +133,6 @@ curl -fsSL https://www.lifedever.com/PocketDesk/relay/install.sh | sudo bash -s 
 - 控制服务走 https，用自签证书（名字里是公网 IP），服务器信息里的 `tls` 是它的指纹；`pin` 是控制服务的 Noise 公钥。PocketDesk 两样都核对，别人冒充不了这台服务器
 - 中继和控制服务共用那张证书，PocketDesk 按指纹核对；只给在这台服务器上登记过的设备转发
 - 画面、键盘鼠标、文件在 PocketDesk 两端之间端到端加密，经服务器转发时服务器也看不到内容
-- 终端里的二维码是给手机扫的短版：不带 `pin`，手机扫码后经按 `tls` 指纹核对过的 https 向服务器取，效果一样
 
 ## 从 2026-12-06 以前的版本升级
 

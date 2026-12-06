@@ -23,9 +23,9 @@ RUN set -eux; \
     cp /go/pkg/mod/tailscale.com@v${RELAY_VERSION}/LICENSE /out/licenses/relay-server.LICENSE
 
 FROM alpine:3
-# bash（管理命令）、curl（检测公网 IP、查控制服务）、openssl（自签证书）、qrencode（二维码）、jq（设备列表）、
+# bash（管理命令）、curl（检测公网 IP、查控制服务）、openssl（自签证书）、jq（设备列表）、
 # tini（1 号进程）、su-exec（程序以普通用户运行）、iproute2（列网卡地址）、GNU sed（日志过滤逐行输出）
-RUN apk add --no-cache bash curl openssl libqrencode-tools jq tini su-exec iproute2 sed ca-certificates \
+RUN apk add --no-cache bash curl openssl jq tini su-exec iproute2 sed ca-certificates \
  && addgroup -S pocketdesk-relay && adduser -S -D -H -G pocketdesk-relay -h /data -s /sbin/nologin pocketdesk-relay
 COPY --from=build /out/control-server /out/relay-server /opt/pocketdesk-relay/bin/
 COPY --from=build /out/licenses/ /usr/share/licenses/pocketdesk-relay/

@@ -125,7 +125,7 @@ cmd_run() {
         fi
         touch "$READY"
         ok "中继服务已启动（$RELAY_SCRIPT_VERSION），地址 $ADDRESS，端口 TCP $CONTROL_PORT、TCP $RELAY_PORT、UDP $STUN_PORT"
-        echo "服务器信息和二维码：$CLI_CMD info"
+        echo "服务器信息：$CLI_CMD info"
         if [ "$FRESH" = 1 ]; then
             echo "云服务器要在安全组（防火墙）里放开这三个端口，入方向"
         fi
@@ -211,7 +211,7 @@ cmd_status() {
     echo "  端口      TCP $CONTROL_PORT、TCP $RELAY_PORT、UDP $STUN_PORT"
     if [ -n "$devices" ]; then echo "  设备      $devices"; fi
     echo
-    echo "服务器信息和二维码：$CLI_CMD info"
+    echo "服务器信息：$CLI_CMD info"
 }
 
 # 设备列表：编号、名称、地址、状态、最后在线（名称、地址都是英文字母数字，按字节对齐就行）
@@ -285,7 +285,7 @@ PocketDesk 中继服务 $RELAY_SCRIPT_VERSION（Docker）
 用法：$CLI_CMD <命令>
 
   status               运行状态、地址、端口、设备数
-  info                 服务器信息和二维码（添加中继时用）
+  info                 服务器信息（在电脑上添加中继时用）
   devices              加入的设备
   address [IP]         查看可用的地址；带 IP 换成这个地址（服务器信息会变）
   restart              重启中继服务

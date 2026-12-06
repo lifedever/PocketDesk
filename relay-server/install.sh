@@ -13,7 +13,7 @@
 # 官网的 relay/install.sh 由 marketing/site/build.mjs 从这里拷过去，发布后 pocketdesk-relay update 才拿得到
 set -euo pipefail
 
-RELAY_SCRIPT_VERSION="2026.12.06.2"
+RELAY_SCRIPT_VERSION="2026.12.06.3"
 HEADSCALE_VERSION="0.29.8"
 DERPER_VERSION="1.104.5"    # 和 PocketDesk 两端用的 Tailscale 同一个版本
 GO_VERSION="1.27.4"         # 编 derper 用，编完删掉
@@ -28,7 +28,7 @@ ENV_FILE=$CONF/relay.env
 KEY_FILE=$CONF/authkey          # 2026-12-06 以前的共用入网钥匙：升级时作废
 APIKEY_FILE=$CONF/apikey        # 管理钥匙：电脑拿它给每台手机开入网钥匙、看和移除设备
 FIREWALL_FILE=$CONF/firewall    # 安装时在 ufw / firewalld 里加的规则（原来就放开的不算），卸载时删掉
-QR_MARK=$CONF/.qrencode-installed  # qrencode 是安装时装的
+QR_MARK=$CONF/.qrencode-installed  # 2026-12-06 以前的版本装过 qrencode（打印二维码用，现在不打印了），卸载时提一句
 CLI=/usr/local/bin/pocketdesk-relay
 CLI_LINK=/usr/bin/pocketdesk-relay  # sudo 的 secure_path 里没有 /usr/local/bin 的系统（CentOS 这类）再放一个链接
 UNIT_RELAY=pocketdesk-relay
@@ -451,16 +451,6 @@ close_firewall() {
     rm -f "$FIREWALL_FILE"
 }
 
-ensure_qrencode() {
-    command -v qrencode >/dev/null && return
-    if command -v apt-get >/dev/null; then
-        DEBIAN_FRONTEND=noninteractive apt-get install -y -qq qrencode >/dev/null 2>&1 || true
-    elif command -v dnf >/dev/null; then dnf install -y -q qrencode >/dev/null 2>&1 || true
-    elif command -v yum >/dev/null; then yum install -y -q qrencode >/dev/null 2>&1 || true
-    fi
-    if command -v qrencode >/dev/null; then touch "$QR_MARK"; fi
-}
-
 # 把这个脚本装成 pocketdesk-relay 命令。curl | bash 时脚本不在文件里，从官网再取一份
 install_cli() {
     local src="${BASH_SOURCE[0]:-}"
@@ -623,7 +613,6 @@ cmd_install() {
     sleep 1
     systemctl is-active -q $UNIT_RELAY || die "中继没有启动，查看日志：journalctl -u $UNIT_RELAY"
     open_firewall
-    ensure_qrencode
     install_cli
     ok "中继服务已启动（$RELAY_SCRIPT_VERSION）"
 
@@ -649,30 +638,22 @@ cmd_info() {
     need_root
     installed_or_die
     [ -s "$APIKEY_FILE" ] || die "还没安装。安装：curl -fsSL $SCRIPT_URL | sudo bash"
-    local pin tls admin host text qr
+    local pin tls admin host text
     pin=$(noise_key || true)
     [ ${#pin} = 64 ] || die "读不到控制服务的公钥，查看运行状态：$CLI_CMD status"
     tls=$(cert_fingerprint)
     admin=$(cat "$APIKEY_FILE")
     host="$(url_host "$ADDRESS"):$CONTROL_PORT"
     host=${host//\[/%5B}; host=${host//\]/%5D}
-    # 完整版（电脑粘贴）：pin 控制服务的 Noise 公钥、tls 证书指纹、admin 管理钥匙（只给电脑，手机拿到的是电脑给它开的入网钥匙）
+    # pin 控制服务的 Noise 公钥、tls 证书指纹、admin 管理钥匙（只给电脑；电脑给每台手机开它自己的入网钥匙，同步过去）。
+    # 中继只在电脑上添加，不再打印二维码（2026-12-06 用户定：手机上添加的会被电脑同步来的覆盖，没有用处）
     text="pocketdesk://relay?server=https://$host&pin=$pin&tls=$tls&admin=$admin"
-    # 二维码（手机扫）用短的：不带 pin（手机经按指纹核对的 https 向服务器取）、server 不写协议、十六进制大写
-    # （二维码里大写十六进制按字母数字模式编码），比完整版小两圈，好扫。两端解析见 RelayServerInfo.swift
-    qr="pocketdesk://relay?server=$host&tls=${tls^^}&admin=$admin"
     bold "服务器信息（在 PocketDesk 电脑端「中继 › 添加中继」里粘贴）："
     echo
     echo "$text"
     echo
-    if command -v qrencode >/dev/null; then
-        bold "或用手机扫码添加（PocketDesk 手机端「设置 › 中继 › 添加中继」）："
-        # 白底黑块：深色终端里也扫得出
-        qrencode -t ANSIUTF8 -m 2 "$qr"
-    else
-        echo "（安装 qrencode 后这里会显示二维码：apt install qrencode）"
-    fi
-    warn "服务器信息和二维码里有管理钥匙，拿到的人能管理这个中继（加入、移除设备），只发给自己"
+    echo "已配对的手机下次连接电脑时自动同步，手机上不用添加"
+    warn "服务器信息里有管理钥匙，可以加入、移除这个中继里的设备，不要发给别人"
 }
 
 cmd_status() {
@@ -695,7 +676,7 @@ cmd_status() {
     echo "  端口      TCP $CONTROL_PORT、TCP $RELAY_PORT、UDP $STUN_PORT"
     if [ -n "$devices" ]; then echo "  设备      $devices"; fi
     echo
-    echo "服务器信息和二维码：$CLI_CMD info"
+    echo "服务器信息：$CLI_CMD info"
 }
 
 # 换地址。不带参数：列出当前地址和这台机器可用的地址；带 IP：确认后换过去（重新生成证书、重启，不重新下载编译）。
@@ -899,7 +880,7 @@ PocketDesk 中继服务 $RELAY_SCRIPT_VERSION
 用法：sudo pocketdesk-relay <命令>
 
   status               运行状态、地址、端口、设备数
-  info                 服务器信息和二维码（添加中继时用）
+  info                 服务器信息（在电脑上添加中继时用）
   devices              加入的设备
   address [IP]         查看可用的地址；带 IP 换成这个地址（服务器信息会变）
   logs [-f]            最近的日志（-f 持续显示新日志）

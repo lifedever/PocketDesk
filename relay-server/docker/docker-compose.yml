@@ -1,7 +1,7 @@
 # PocketDesk 中继服务（Docker）
 #
 #   docker compose up -d && docker exec pocketdesk-relay pocketdesk-relay info
-#   （info 等中继启动完成再显示服务器信息和二维码；之后再看：docker exec -it pocketdesk-relay pocketdesk-relay info）
+#   （info 等中继启动完成再显示服务器信息，在电脑上添加中继时粘贴；之后再看：docker exec -it pocketdesk-relay pocketdesk-relay info）
 #
 # 云服务器要在安全组（防火墙）里放开入方向 TCP 50080、TCP 50443、UDP 3478。
 # 配置、证书、钥匙、设备登记都在数据卷 pocketdesk-relay 里，更新镜像、重建容器后服务器信息不变。
