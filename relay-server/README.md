@@ -52,7 +52,7 @@ curl -fsSL https://www.lifedever.com/PocketDesk/relay/install.sh | sudo bash -s 
 ```bash
 curl -fsSLO https://www.lifedever.com/PocketDesk/relay/docker-compose.yml   # 就是 docker/docker-compose.yml
 docker compose up -d
-docker exec -it pocketdesk-relay pocketdesk-relay info      # 服务器信息和二维码
+docker exec pocketdesk-relay pocketdesk-relay info      # 等中继启动完成，显示服务器信息和二维码
 ```
 
 不用 docker compose：
@@ -60,7 +60,10 @@ docker exec -it pocketdesk-relay pocketdesk-relay info      # 服务器信息和
 ```bash
 docker run -d --name pocketdesk-relay --restart unless-stopped --network host \
   -v pocketdesk-relay:/data ghcr.io/lifedever/pocketdesk-relay
+docker exec pocketdesk-relay pocketdesk-relay info
 ```
+
+`info` 会等中继启动完成（第一次要检测公网 IP、生成证书，几秒钟）再显示，所以可以紧跟在启动命令后面用 `&&` 接上；不加 `-it` 在脚本里也能用。
 
 - 用服务器自己的网络（`network_mode: host` / `--network host`）：打洞探测要看到真实地址，IPv6 也要
 - 环境变量（都可以不写，写了每次启动都按它）：`PD_ADDRESS`（公网 IP，默认自动检测；写了就不能用 `address` 命令改）、`PD_CONTROL_PORT`、`PD_RELAY_PORT`、`PD_STUN_PORT`

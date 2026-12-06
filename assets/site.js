@@ -8,6 +8,37 @@ for (const a of document.querySelectorAll('[data-lang-switch]')) {
 }
 try { if (!localStorage.getItem('pd-lang')) localStorage.setItem('pd-lang', document.documentElement.lang) } catch {}
 
+// 语言下拉（template.mjs langSwitch）：按钮的 aria-expanded 跟着开关。不支持锚点定位时按按钮的位置摆；
+// 不支持 popover 时（html.no-popover，head 里标的）自己开关：点按钮、点外面、Esc
+const langButton = document.querySelector('.nav-lang[popovertarget]')
+const langMenu = document.getElementById('lang-menu')
+if (langButton && langMenu) {
+  if (document.documentElement.classList.contains('no-popover')) {
+    const set = (open) => {
+      langMenu.classList.toggle('is-open', open)
+      langButton.setAttribute('aria-expanded', String(open))
+    }
+    langButton.addEventListener('click', () => set(!langMenu.classList.contains('is-open')))
+    document.addEventListener('click', (e) => { if (!e.target.closest('.lang-switch')) set(false) })
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && langMenu.classList.contains('is-open')) { set(false); langButton.focus() }
+    })
+  } else {
+    const anchored = window.CSS?.supports?.('position-area: block-end') ?? false
+    const place = () => {
+      const r = langButton.getBoundingClientRect()
+      langMenu.style.top = `${r.bottom + 8}px`
+      langMenu.style.right = `${Math.max(8, document.documentElement.clientWidth - r.right)}px`
+    }
+    langMenu.addEventListener('toggle', (e) => {
+      const open = e.newState === 'open'
+      langButton.setAttribute('aria-expanded', String(open))
+      if (open && !anchored) place()
+    })
+    if (!anchored) addEventListener('resize', () => { if (langMenu.matches(':popover-open')) place() })
+  }
+}
+
 // 版本号、下载：读 latest.json（和电脑端检查更新同一个文件）。还没发过版时按钮保持「即将开放下载」
 fetch(new URL(`latest.json?t=${Date.now()}`, base), { cache: 'no-store' })
   .then((r) => (r.ok ? r.json() : null))

@@ -58,7 +58,27 @@ ul, ol { list-style: none; }
 .nav-links { display: flex; gap: 28px; font-size: 15px; color: var(--muted); }
 .nav-links a:hover, .nav-lang:hover, .nav-gh:hover { color: var(--ink); }
 .nav-right { margin-left: auto; display: flex; align-items: center; gap: 20px; color: var(--muted); }
-.nav-lang { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+/* 语言下拉：按钮写当前语言，点开两项（template.mjs langSwitch）。弹出层用 popover，位置用锚点定位；
+   不支持锚点定位时 site.js 按按钮位置摆，不支持 popover 时（html.no-popover）site.js 自己开关、在按钮下面绝对定位 */
+.lang-switch { position: relative; }
+.nav-lang { display: inline-flex; align-items: center; gap: 6px; margin: -6px -8px; padding: 6px 8px; border: 0; border-radius: 8px;
+  background: none; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+.nav-lang[aria-expanded="true"] { color: var(--ink); background: var(--bg-soft); }
+.nav-lang-chev { display: inline-flex; margin-left: -2px; transition: transform .15s; }
+.nav-lang[aria-expanded="true"] .nav-lang-chev { transform: rotate(180deg); }
+.lang-menu { min-width: 172px; margin: 0; padding: 6px; list-style: none; background: var(--bg); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px -12px rgb(16 24 40 / .28), 0 2px 6px rgb(16 24 40 / .06); }
+.lang-menu a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 9px 12px; border-radius: 8px; color: var(--text); font-size: 14px; }
+.lang-menu a:hover, .lang-menu a:focus-visible { background: var(--bg-soft); color: var(--ink); }
+.lang-menu a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+.lang-menu a[aria-current="page"] svg { color: var(--accent); }
+/* popover 默认居中铺在视口中间：清掉，按按钮放（锚点定位，或 site.js 写的 top / right） */
+.lang-menu[popover] { position: fixed; inset: auto; }
+@supports (position-area: block-end) {
+  .lang-menu[popover] { position-area: block-end span-inline-start; position-try-fallbacks: flip-inline; margin-top: 8px; }
+}
+.no-popover .lang-menu { display: none; position: absolute; top: calc(100% + 8px); right: -8px; z-index: 60; }
+.no-popover .lang-menu.is-open { display: block; }
 .nav-gh { display: inline-flex; }
 @media (max-width: 860px) { .nav-links { display: none; } }
 @media (max-width: 420px) { .nav-gh { display: none; } }
