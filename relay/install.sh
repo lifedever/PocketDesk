@@ -28,7 +28,8 @@ DATA=/var/lib/pocketdesk-relay
 RUN=/run/pocketdesk-relay
 SVC_USER=pocketdesk-relay
 ENV_FILE=$CONF/relay.env
-KEY_FILE=$CONF/authkey
+KEY_FILE=$CONF/authkey          # 2026-12-06 以前的共用入网钥匙：升级时作废
+APIKEY_FILE=$CONF/apikey        # 管理钥匙：电脑拿它给每台手机开入网钥匙、看和移除设备
 UNIT_DERP=pocketdesk-relay-derper
 UNIT_CTRL=pocketdesk-relay-control
 
@@ -160,6 +161,32 @@ build_go_tool() {
     install -m 755 "$tmp/bin/$name" "$PREFIX/bin/$name"
 }
 
+# ---------------------------------------------------------------- 证书
+
+# 控制服务（https）和中继共用一张自签证书，名字里有公网 IP 和 127.0.0.1（中继在本机找控制服务核对设备）。
+# 设备按服务器信息里的指纹核对，不看系统信任；10 年有效（中继按指纹核对时会看有效期，derper 自己生成的只有 1 年）
+cert_base() { printf '%s/%s' "$DATA/relay/certs" "$(printf '%s' "$ADDRESS" | tr -cd 'a-zA-Z0-9.-')"; }
+cert_path() { printf '%s.crt' "$(cert_base)"; }
+
+ensure_cert() {
+    local crt key
+    crt="$(cert_base).crt"; key="$(cert_base).key"
+    # 已经是这张（名字里带 127.0.0.1）就留着：换了证书，服务器信息里的指纹就变了
+    if [ -s "$crt" ] && [ -s "$key" ] && openssl x509 -in "$crt" -noout -ext subjectAltName 2>/dev/null | grep -q "127.0.0.1"; then
+        return
+    fi
+    command -v openssl >/dev/null || die "缺 openssl"
+    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 -subj "/CN=$ADDRESS" \
+        -addext "subjectAltName=IP:$ADDRESS,IP:127.0.0.1,IP:::1" -addext "extendedKeyUsage=serverAuth" \
+        -keyout "$key" -out "$crt" >/dev/null 2>&1 || die "生成证书失败（openssl 要 1.1.1 以上）"
+    chown "$SVC_USER:$SVC_USER" "$crt" "$key"
+    chmod 644 "$crt"
+    chmod 600 "$key"
+}
+
+# 证书指纹：整张证书（DER）的 SHA-256，十六进制
+cert_fingerprint() { openssl x509 -in "$(cert_path)" -outform der | sha256sum | cut -d' ' -f1; }
+
 # ---------------------------------------------------------------- 配置
 
 write_env() {
@@ -173,11 +200,13 @@ EOF
 }
 
 write_config() {
-    local server="http://$(url_host "$ADDRESS"):$CONTROL_PORT"
+    local server="https://$(url_host "$ADDRESS"):$CONTROL_PORT"
     cat > "$CONF/config.yaml" <<EOF
 # PocketDesk 中继服务：控制服务（Headscale）的配置，install.sh 生成，重新安装会覆盖
 server_url: $server
 listen_addr: "[::]:$CONTROL_PORT"
+tls_cert_path: $(cert_base).crt
+tls_key_path: $(cert_base).key
 metrics_listen_addr: 127.0.0.1:$((CONTROL_PORT + 2))
 grpc_listen_addr: 127.0.0.1:$((CONTROL_PORT + 1))
 grpc_allow_insecure: false
@@ -274,7 +303,9 @@ After=network.target
 [Service]
 User=$SVC_USER
 Group=$SVC_USER
-ExecStart=$PREFIX/bin/derper -a=:$RELAY_PORT -http-port=-1 -stun-port=$STUN_PORT -hostname=$ADDRESS -certmode=manual -certdir=$DATA/relay/certs -c=$DATA/relay/derper.key -verify-client-url=http://127.0.0.1:$CONTROL_PORT/verify -verify-client-url-fail-open=false
+ExecStart=$PREFIX/bin/derper -a=:$RELAY_PORT -http-port=-1 -stun-port=$STUN_PORT -hostname=$ADDRESS -certmode=manual -certdir=$DATA/relay/certs -c=$DATA/relay/derper.key -verify-client-url=https://127.0.0.1:$CONTROL_PORT/verify -verify-client-url-fail-open=false
+# 中继找控制服务核对设备走 https，信任的就是两边共用的那张自签证书
+Environment=SSL_CERT_FILE=$(cert_base).crt
 Restart=always
 RestartSec=5
 $hardening
@@ -303,41 +334,48 @@ EOF
     systemctl daemon-reload
 }
 
-# derper 第一次起来时给这个 IP 生成自签证书；算出指纹（sha256-raw:<十六进制>）
-wait_cert() {
-    local crt="$DATA/relay/certs/$(printf '%s' "$ADDRESS" | tr -cd 'a-zA-Z0-9.-').crt" i
-    for i in $(seq 1 60); do
-        if [ -s "$crt" ]; then
-            echo "sha256-raw:$(sed '/-----/d' "$crt" | base64 -d | sha256sum | cut -d' ' -f1)"
-            return
-        fi
-        sleep 0.5
-    done
-}
-
 wait_health() {
     local i
     for i in $(seq 1 60); do
-        curl -fsS --max-time 2 "http://127.0.0.1:$CONTROL_PORT/health" >/dev/null 2>&1 && return 0
+        curl -fsS --max-time 2 --cacert "$(cert_path)" "https://127.0.0.1:$CONTROL_PORT/health" >/dev/null 2>&1 && return 0
         sleep 0.5
     done
     return 1
 }
 
 noise_key() {
-    curl -fsS --max-time 5 "http://127.0.0.1:$CONTROL_PORT/key?v=130" | grep -o '"publicKey":"mkey:[0-9a-f]*"' | cut -d: -f3 | tr -d '"'
+    curl -fsS --max-time 5 --cacert "$(cert_path)" "https://127.0.0.1:$CONTROL_PORT/key?v=130" | grep -o '"publicKey":"mkey:[0-9a-f]*"' | cut -d: -f3 | tr -d '"'
 }
 
-# 入网钥匙：第一次建账号和一把可重复使用的钥匙（十年），之后复用
-ensure_key() {
-    if [ -s "$KEY_FILE" ]; then return; fi
+# 设备都登记在 pocketdesk 这个账号下（电脑经管理接口给每台手机开入网钥匙时用）
+ensure_user() {
     hs users create pocketdesk >/dev/null 2>&1 || true
-    local id key
-    id=$(hs users list -o json-line | tr -d ' ' | grep -o '"id":[0-9]*,"name":"pocketdesk"' | grep -o '[0-9]*' | head -1)
-    [ -n "$id" ] || die "控制服务建账号失败"
-    key=$(hs preauthkeys create --user "$id" --reusable --expiration 87600h | tail -1 | tr -d '[:space:]')
-    [ ${#key} -gt 10 ] || die "控制服务生成入网钥匙失败"
-    (umask 077; printf '%s\n' "$key" > "$KEY_FILE")
+    hs users list -o json-line | tr -d ' ' | grep -q '"name":"pocketdesk"' || die "控制服务建账号失败"
+}
+
+# 管理钥匙：第一次生成（十年），之后复用。只写进服务器信息给电脑，电脑拿它给每台手机开一把入网钥匙
+ensure_apikey() {
+    [ -s "$APIKEY_FILE" ] && return
+    local key
+    key=$(hs apikeys create --expiration 87600h 2>/dev/null | tail -1 | tr -d '[:space:]')
+    [ ${#key} -gt 20 ] || die "控制服务生成管理钥匙失败"
+    (umask 077; printf '%s\n' "$key" > "$APIKEY_FILE")
+}
+
+# 2026-12-06 以前装的：所有设备共用一把入网钥匙（写在旧的服务器信息里）。升级后作废，已经登记的设备照常可用
+retire_shared_key() {
+    [ -s "$KEY_FILE" ] || return 0
+    # 列表里钥匙只显示前缀（hskey-auth-<12 位>-***），按前缀找到编号再作废
+    local key prefix id
+    key=$(cat "$KEY_FILE")
+    prefix=${key#hskey-auth-}; prefix=${prefix:0:12}
+    id=$(hs preauthkeys list -o json-line 2>/dev/null | tr -d ' ' | grep -o "\"id\":[0-9]*,\"key\":\"hskey-auth-$prefix-" | grep -o '[0-9]*' | head -1)
+    if [ -n "$id" ] && hs preauthkeys expire --id "$id" --force >/dev/null 2>&1; then
+        rm -f "$KEY_FILE"
+        ok "原来共用的入网钥匙已作废（已经加入的设备不受影响）"
+    else
+        warn "原来共用的入网钥匙没能作废：$(cat "$KEY_FILE")，可以手动 headscale preauthkeys expire"
+    fi
 }
 
 port_in_use() {
@@ -417,25 +455,26 @@ cmd_install() {
     install -d -m 750 -o root -g "$SVC_USER" "$CONF"
     install -d -m 750 -o "$SVC_USER" -g "$SVC_USER" "$DATA" "$DATA/control" "$DATA/relay" "$DATA/relay/certs"
     write_env
+    ensure_cert
     write_config
+    write_derp_map "sha256-raw:$(cert_fingerprint)"
     write_units
     chgrp "$SVC_USER" "$CONF"/*.yaml "$CONF"/*.hujson "$ENV_FILE"
     chmod 640 "$CONF"/*.yaml "$CONF"/*.hujson "$ENV_FILE"
-
-    step "启动中继…"
-    systemctl enable -q $UNIT_DERP
-    systemctl restart $UNIT_DERP
-    local certname
-    certname=$(wait_cert)
-    [ -n "$certname" ] || die "中继没有启动：journalctl -u $UNIT_DERP"
-    write_derp_map "$certname"
-    chgrp "$SVC_USER" "$CONF/derp.yaml"; chmod 640 "$CONF/derp.yaml"
 
     step "启动控制服务…"
     systemctl enable -q $UNIT_CTRL
     systemctl restart $UNIT_CTRL
     wait_health || die "控制服务没有启动：journalctl -u $UNIT_CTRL"
-    ensure_key
+    ensure_user
+    ensure_apikey
+    retire_shared_key
+
+    step "启动中继…"
+    systemctl enable -q $UNIT_DERP
+    systemctl restart $UNIT_DERP
+    sleep 1
+    systemctl is-active -q $UNIT_DERP || die "中继没有启动：journalctl -u $UNIT_DERP"
     open_firewall
     ensure_qrencode
     ok "中继服务已启动"
@@ -447,14 +486,15 @@ cmd_install() {
 }
 
 cmd_info() {
-    [ -f "$ENV_FILE" ] && [ -s "$KEY_FILE" ] || die "还没安装：bash $0"
+    [ -f "$ENV_FILE" ] && [ -s "$APIKEY_FILE" ] || die "还没安装：bash $0"
     load_env
     local pin text server
     pin=$(noise_key || true)
     [ ${#pin} = 64 ] || die "读不到控制服务的公钥，服务在运行吗？bash $0 status"
-    server="$(url_host "$ADDRESS"):$CONTROL_PORT"
+    server="https://$(url_host "$ADDRESS"):$CONTROL_PORT"
     server=${server//\[/%5B}; server=${server//\]/%5D}
-    text="pocketdesk://relay?server=$server&key=$(cat "$KEY_FILE")&pin=$pin"
+    # pin：控制服务的 Noise 公钥；tls：证书指纹；admin：管理钥匙（只给电脑，手机拿到的是电脑给它开的入网钥匙）
+    text="pocketdesk://relay?server=$server&pin=$pin&tls=$(cert_fingerprint)&admin=$(cat "$APIKEY_FILE")"
     bold "服务器信息（在 PocketDesk 电脑端「中继 › 添加中继」粘贴，或用手机扫下面的二维码）："
     echo
     echo "$text"
@@ -465,7 +505,7 @@ cmd_info() {
     else
         echo "（装了 qrencode 就会在这里显示二维码：apt install qrencode）"
     fi
-    warn "服务器信息里有入网钥匙，拿到它的人能把设备加进这个中继，只发给自己"
+    warn "服务器信息里有管理钥匙，拿到它的人能管理这个中继（加入、移除设备），只发给自己"
 }
 
 cmd_status() {

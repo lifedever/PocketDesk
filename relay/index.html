@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
-<title>PocketDesk 中继服务 — 在外面连接自己的电脑</title>
-<meta name="description" content="把 PocketDesk 中继服务装在自己的服务器上，手机在外面也能连接家里的电脑。一行命令安装，能直连时画面不经过服务器。">
+<title>PocketDesk 中继服务部署</title>
+<meta name="description" content="在自己的服务器上部署 PocketDesk 中继服务，手机和电脑不在同一个局域网时也能连接。一条命令安装，能直连时画面不经过服务器。">
 <link rel="canonical" href="https://www.lifedever.com/PocketDesk/relay/">
 <link rel="alternate" hreflang="zh-Hans" href="https://www.lifedever.com/PocketDesk/relay/">
 <link rel="alternate" hreflang="en" href="https://www.lifedever.com/PocketDesk/en/relay/">
 <link rel="alternate" hreflang="x-default" href="https://www.lifedever.com/PocketDesk/relay/">
-<meta property="og:title" content="PocketDesk 中继服务 — 在外面连接自己的电脑">
-<meta property="og:description" content="把 PocketDesk 中继服务装在自己的服务器上，手机在外面也能连接家里的电脑。一行命令安装，能直连时画面不经过服务器。">
+<meta property="og:title" content="PocketDesk 中继服务部署">
+<meta property="og:description" content="在自己的服务器上部署 PocketDesk 中继服务，手机和电脑不在同一个局域网时也能连接。一条命令安装，能直连时画面不经过服务器。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.lifedever.com/PocketDesk/relay/">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
@@ -49,48 +49,48 @@
 
 <main id="top" class="doc">
   <div class="wrap doc-layout">
-    <aside class="doc-toc" aria-label="本页内容"><p>本页内容</p><nav><a href="#modes">连接方式</a><a href="#prepare">准备服务器</a><a href="#install">安装</a><a href="#options">可选参数</a><a href="#add">添加到 PocketDesk</a><a href="#host">电脑当中继</a><a href="#commands">常用命令</a><a href="#security">安全</a><a href="#faq">常见问题</a></nav></aside>
+    <aside class="doc-toc" aria-label="本页内容"><p>本页内容</p><nav><a href="#modes">连接方式</a><a href="#prepare">准备服务器</a><a href="#install">安装</a><a href="#options">可选参数</a><a href="#add">添加到 PocketDesk</a><a href="#host">用电脑当中继</a><a href="#commands">常用命令</a><a href="#security">安全</a><a href="#faq">常见问题</a></nav></aside>
     <article class="doc-body">
       <p class="doc-kicker">文档 · 中继服务</p>
       <h1>部署中继服务</h1>
-      <p class="doc-lead">手机不在家里的 Wi-Fi 时，经中继服务找到电脑：能直连时画面不经过服务器，直连不了才由它转发。中继服务装在你自己的服务器上，一行命令装好。</p>
+      <p class="doc-lead">手机和电脑不在同一个局域网时，通过中继服务建立连接。能直连时画面不经过服务器，无法直连时由中继服务转发。中继服务部署在自己的服务器上，一条命令安装。</p>
 
       <h2 id="modes">连接方式</h2>
-      <div class="doc-table"><table><thead><tr><th>方式</th><th>经过服务器</th><th>说明</th></tr></thead><tbody><tr><td>局域网</td><td>不经过</td><td>手机和电脑在同一个 Wi-Fi，直接连接</td></tr><tr><td>远程直连</td><td>只在建立连接时</td><td>在外面，中继服务帮两端找到对方后直接连接</td></tr><tr><td>远程中继</td><td>经过（加密）</td><td>公司网络、部分手机网络直连不了时由中继服务转发，内容端到端加密</td></tr></tbody></table></div>
-      <p>远程画面顶部显示当前用的是哪一种。</p>
+      <div class="doc-table"><table><thead><tr><th>方式</th><th>经过服务器</th><th>说明</th></tr></thead><tbody><tr><td>局域网</td><td>不经过</td><td>手机和电脑在同一个 Wi-Fi 下，直接连接</td></tr><tr><td>远程直连</td><td>只在建立连接时</td><td>不在同一个局域网时，经中继服务交换地址后直接连接</td></tr><tr><td>远程中继</td><td>经过（加密）</td><td>无法直连时（如部分公司网络、手机网络）由中继服务转发，内容端到端加密</td></tr></tbody></table></div>
+      <p>远程画面顶部显示当前的连接方式。</p>
 
       <h2 id="prepare"><span class="doc-step">1</span>准备一台服务器</h2>
-      <ul class="doc-list"><li>一台有公网 IP 的 Linux 服务器：Ubuntu 20.04、Debian 11、CentOS / Rocky 8 及以上，x86_64 或 arm64</li><li>1 核、1 GB 内存够用。离你近的服务器延迟低，在国内用就选国内的</li><li>在云服务器的安全组（防火墙）里放开三个入方向端口：TCP 50080、TCP 50443、UDP 3478</li><li>只在直连不了时经服务器转发，一路画面约 2～6 Mbps，画面不动时几乎没有流量</li></ul>
-      <div class="doc-callout warn"><strong>注意</strong>部分云服务商的轻量服务器条款不允许流量转发，安装前先看一下所用服务器的条款。</div>
+      <ul class="doc-list"><li>系统：有公网 IP 的 Linux 服务器，Ubuntu 20.04、Debian 11、CentOS / Rocky 8 及以上，x86_64 或 arm64</li><li>配置：1 核、1 GB 内存。在国内使用选国内的服务器，延迟更低</li><li>端口：在安全组（防火墙）中开放 TCP 50080、TCP 50443、UDP 3478 三个入方向端口</li><li>带宽：只在无法直连时经服务器转发，远程画面约占 2～6 Mbps，画面静止时几乎没有流量</li></ul>
+      <div class="doc-callout warn"><strong>注意</strong>部分云服务商的轻量应用服务器不允许用于流量转发，安装前先确认服务条款。</div>
 
-      <h2 id="install"><span class="doc-step">2</span>一行命令安装</h2>
-      <p>登录服务器，用 root 运行：</p>
+      <h2 id="install"><span class="doc-step">2</span>安装</h2>
+      <p>登录服务器，运行：</p>
       <div class="doc-code"><pre><code id="relay-install">curl -fsSL https://www.lifedever.com/PocketDesk/relay/install.sh | sudo bash</code></pre><button type="button" class="copy-btn" command="--copy" commandfor="relay-install" data-copied-text="已拷贝" data-failed-text="拷贝失败">拷贝</button></div>
-      <p>装好后，终端里显示「服务器信息」（pocketdesk://relay?… 开头的一行）和二维码。第一次安装要编译一个程序，需要几分钟。</p>
-      <p>公网 IP 自动检测。检测得不对时，写上正确的地址再运行一次：</p>
-      <div class="doc-code"><pre><code id="relay-install-address">curl -fsSL https://www.lifedever.com/PocketDesk/relay/install.sh | sudo bash -s -- --address 你的公网IP</code></pre><button type="button" class="copy-btn" command="--copy" commandfor="relay-install-address" data-copied-text="已拷贝" data-failed-text="拷贝失败">拷贝</button></div>
+      <p>安装完成后，终端显示服务器信息（pocketdesk://relay? 开头的一行）和二维码。首次安装需要编译程序，耗时几分钟。</p>
+      <p>公网 IP 由脚本自动检测。检测结果不对时，用 --address 指定后重新运行：</p>
+      <div class="doc-code"><pre><code id="relay-install-address">curl -fsSL https://www.lifedever.com/PocketDesk/relay/install.sh | sudo bash -s -- --address &lt;公网IP&gt;</code></pre><button type="button" class="copy-btn" command="--copy" commandfor="relay-install-address" data-copied-text="已拷贝" data-failed-text="拷贝失败">拷贝</button></div>
       <h3 id="options">可选参数</h3>
-      <div class="doc-table"><table><thead><tr><th>参数</th><th>说明</th></tr></thead><tbody><tr><td><code>--address &lt;IP&gt;</code></td><td>手机、电脑访问这台服务器用的公网 IP（IPv4 或 IPv6）</td></tr><tr><td><code>--control-port &lt;端口&gt;</code></td><td>控制服务的 TCP 端口，默认 50080</td></tr><tr><td><code>--relay-port &lt;端口&gt;</code></td><td>中继的 TCP 端口，默认 50443</td></tr><tr><td><code>--stun-port &lt;端口&gt;</code></td><td>直连探测的 UDP 端口，默认 3478</td></tr><tr><td><code>--mirror &lt;前缀&gt;</code></td><td>下载 GitHub 文件时加在网址前面的加速前缀</td></tr></tbody></table></div>
-      <div class="doc-callout note"><strong>提示</strong>改了端口，安全组里放开的端口也要跟着改。</div>
+      <div class="doc-table"><table><thead><tr><th>参数</th><th>说明</th></tr></thead><tbody><tr><td><code>--address &lt;IP&gt;</code></td><td>服务器的公网 IP（IPv4 或 IPv6），默认自动检测</td></tr><tr><td><code>--control-port &lt;端口&gt;</code></td><td>控制服务的 TCP 端口，默认 50080</td></tr><tr><td><code>--relay-port &lt;端口&gt;</code></td><td>转发的 TCP 端口，默认 50443</td></tr><tr><td><code>--stun-port &lt;端口&gt;</code></td><td>直连探测的 UDP 端口，默认 3478</td></tr><tr><td><code>--mirror &lt;前缀&gt;</code></td><td>下载 GitHub 文件用的加速地址前缀</td></tr></tbody></table></div>
+      <div class="doc-callout note"><strong>提示</strong>修改端口后，安全组中开放的端口要一并修改。</div>
 
       <h2 id="add"><span class="doc-step">3</span>添加到 PocketDesk</h2>
-      <div class="doc-table"><table><thead><tr><th>在哪里</th><th>怎么做</th></tr></thead><tbody><tr><td>电脑</td><td>PocketDesk 主界面 › 中继 › 添加中继，粘贴服务器信息。剪贴板里有服务器信息时，打开就已经填好。</td></tr><tr><td>手机</td><td>配对过的手机下次连接这台电脑时自动同步。不在电脑旁时：设置 › 中继 › 添加中继，扫描二维码或粘贴。</td></tr><tr><td>多个中继</td><td>可以在几台服务器上各装一套，都添加进来。电脑同时连着全部，手机一次用一个，在设置或远程画面顶部的快速面板里切换。</td></tr></tbody></table></div>
+      <div class="doc-table"><table><thead><tr><th>对象</th><th>操作</th></tr></thead><tbody><tr><td>电脑</td><td>PocketDesk 主界面 › 中继 › 添加中继，粘贴服务器信息。剪贴板中已有服务器信息时自动填入。</td></tr><tr><td>手机</td><td>已配对的手机下次连接电脑时自动同步。无法连接电脑时，在手机上添加：设置 › 中继 › 添加中继，扫描二维码或粘贴服务器信息。</td></tr><tr><td>多个中继</td><td>可在多台服务器上分别安装并全部添加。电脑同时连接所有中继，手机同一时间使用其中一个，在「设置 › 中继」或远程画面的快速面板中切换。</td></tr></tbody></table></div>
 
-      <h2 id="host">让家里的电脑当中继</h2>
-      <p>没有云服务器时，一直开着的电脑也可以当中继：PocketDesk 主界面 › 中继 › 这台电脑当中继，填写对外地址后启动。它和云服务器上的中继一样，出现在手机的中继列表里。</p>
-      <ul class="doc-list"><li>要能从外面访问：有公网 IPv4 并在路由器上把三个端口映射到这台电脑，或者用这台电脑的公网 IPv6（路由器的 IPv6 防火墙要放行这三个端口）</li><li>当中继期间电脑不会自动睡眠，显示器照常熄灭</li><li>经常带出门的笔记本不适合：换了网络，对外地址就变了。这种情况用云服务器</li></ul>
+      <h2 id="host">用电脑当中继</h2>
+      <p>没有云服务器时，可以用一台常开的电脑当中继：PocketDesk 主界面 › 中继 › 这台电脑当中继，填写对外地址后启动。启动后和云服务器上的中继一样，显示在手机的中继列表中。</p>
+      <ul class="doc-list"><li>对外地址二选一：公网 IPv4，在路由器上把三个端口映射到这台电脑；或这台电脑的公网 IPv6，在路由器的 IPv6 防火墙中放行这三个端口</li><li>当中继期间电脑不自动睡眠，显示器照常关闭</li><li>不适合经常带出门的笔记本电脑：换网络后对外地址会变，这种情况用云服务器</li></ul>
 
       <h2 id="commands">常用命令</h2>
-      <p>把安装脚本下载到服务器上，之后用它查看和管理：</p>
+      <p>先把安装脚本下载到服务器，之后用它查看和管理中继服务：</p>
       <div class="doc-code"><pre><code id="relay-download">curl -fsSLO https://www.lifedever.com/PocketDesk/relay/install.sh</code></pre><button type="button" class="copy-btn" command="--copy" commandfor="relay-download" data-copied-text="已拷贝" data-failed-text="拷贝失败">拷贝</button></div>
-      <div class="doc-table"><table><thead><tr><th>命令</th><th>作用</th></tr></thead><tbody><tr><td><code>sudo bash install.sh info</code></td><td>再显示一次服务器信息和二维码</td></tr><tr><td><code>sudo bash install.sh status</code></td><td>运行状态、在线设备数</td></tr><tr><td><code>sudo bash install.sh devices</code></td><td>加入的设备</td></tr><tr><td><code>sudo bash install.sh</code></td><td>升级，或改了参数后重新安装（服务器信息不变）</td></tr><tr><td><code>sudo bash install.sh uninstall</code></td><td>卸载，保留数据；重新安装后服务器信息不变</td></tr><tr><td><code>sudo bash install.sh uninstall --purge</code></td><td>连数据一起删除，原来的服务器信息作废</td></tr></tbody></table></div>
+      <div class="doc-table"><table><thead><tr><th>命令</th><th>说明</th></tr></thead><tbody><tr><td><code>sudo bash install.sh info</code></td><td>显示服务器信息和二维码</td></tr><tr><td><code>sudo bash install.sh status</code></td><td>查看运行状态和在线设备数</td></tr><tr><td><code>sudo bash install.sh devices</code></td><td>列出加入的设备</td></tr><tr><td><code>sudo bash install.sh</code></td><td>升级，或修改参数后重新安装，服务器信息不变</td></tr><tr><td><code>sudo bash install.sh uninstall</code></td><td>卸载并保留数据，重新安装后服务器信息不变</td></tr><tr><td><code>sudo bash install.sh uninstall --purge</code></td><td>卸载并删除数据，原服务器信息失效</td></tr></tbody></table></div>
 
       <h2 id="security">安全</h2>
-      <p>中继服务装在你自己的服务器上，不经过 PocketDesk 或任何第三方。</p>
-      <ul class="doc-list"><li>画面、键盘鼠标、文件在手机和电脑之间端到端加密，经服务器转发时服务器也看不到内容</li><li>服务器信息里带着入网钥匙，只发给自己；泄露了就彻底卸载后重新安装，换一把新的</li><li>加入的设备之间只开放 PocketDesk 的连接端口，连上之后还要通过配对时的证书核对</li><li>设备按公钥核对服务器，别人冒充不了这台服务器</li></ul>
+      <p>中继服务部署在自己的服务器上，数据不经过 PocketDesk 或其他第三方的服务器。</p>
+      <ul class="doc-list"><li>画面、键鼠操作和文件在手机与电脑之间端到端加密，经服务器转发时服务器无法读取内容</li><li>服务器信息包含管理钥匙，不要发给他人。每台手机使用电脑为它单独生成的入网钥匙，在电脑上移除手机时这把钥匙同时失效</li><li>加入的设备之间只开放 PocketDesk 的连接端口，连接后还要核对配对时的证书</li><li>设备按公钥核对服务器身份，其他服务器无法冒充</li></ul>
 
       <h2 id="faq">常见问题</h2>
-      <h3>一定要部署中继服务吗？</h3><p>在家用局域网不需要。手机和电脑都装了 Tailscale App 的话，在外面也能经它连接，PocketDesk 里显示为「其他网络」。</p><h3>需要域名和 HTTPS 证书吗？</h3><p>不需要。只用公网 IP，控制连接本身加密，设备按服务器信息里的公钥核对。</p><h3>服务器换了公网 IP 怎么办？</h3><p>用 --address 写上新地址重新运行安装命令，然后在电脑、手机上删掉这个中继，重新添加新的服务器信息。</p><h3>可以装几个？</h3><p>不限。每台服务器装一套，互相独立；一台出问题，手机自动换到另一台。</p><h3>要用 Docker 吗？</h3><p>不用。安装脚本把两个程序装成系统服务，开机自动启动，异常退出自动重启。</p>
+      <h3>一定要部署中继服务吗？</h3><p>只在局域网使用时不需要。手机和电脑都装了 Tailscale App 时，不在同一个局域网也能通过它连接，PocketDesk 中显示为「其他网络」。</p><h3>需要域名和 HTTPS 证书吗？</h3><p>不需要。中继服务使用公网 IP 和安装时生成的自签证书，设备按服务器信息中的证书指纹和公钥核对。</p><h3>服务器公网 IP 变了怎么办？</h3><p>用 --address 指定新地址重新运行安装命令，然后在电脑和手机上移除这个中继，用新的服务器信息重新添加。</p><h3>可以部署几个中继？</h3><p>数量不限。每台服务器安装一套，相互独立；一个中继不可用时，手机自动切换到另一个。</p><h3>需要 Docker 吗？</h3><p>不需要。安装脚本把两个程序安装为系统服务，开机自动启动，异常退出后自动重启。</p>
 
       <p class="doc-back"><a href="../">返回首页<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
     </article>
