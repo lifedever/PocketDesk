@@ -8,11 +8,12 @@
 # 用的是开源的 Headscale（BSD-3）和 Tailscale 的 derper（BSD-3），不改它们的代码，致谢和许可见 README.md。
 # 安装过程、命令输出、服务名、程序文件名都不出现它们的名字（用户 2026-12-06 定）。
 #
-# 这个文件既是安装脚本，也是装到 /usr/local/bin/pocketdesk-relay 的命令。改了要改 RELAY_SCRIPT_VERSION；
+# 这个文件既是安装脚本，也是装到 /usr/local/bin/pocketdesk-relay 的命令；Docker 镜像里的 pocketdesk-relay（docker/relay.sh）
+# 设 PD_RELAY_LIB=1 引用它（只定义函数，不执行命令）。改了要改 RELAY_SCRIPT_VERSION（也是镜像的版本号）；
 # 官网的 relay/install.sh 由 marketing/site/build.mjs 从这里拷过去，发布后 pocketdesk-relay update 才拿得到
 set -euo pipefail
 
-RELAY_SCRIPT_VERSION="2026.12.06"
+RELAY_SCRIPT_VERSION="2026.12.06.2"
 HEADSCALE_VERSION="0.29.8"
 DERPER_VERSION="1.104.5"    # 和 PocketDesk 两端用的 Tailscale 同一个版本
 GO_VERSION="1.27.4"         # 编 derper 用，编完删掉
@@ -40,7 +41,10 @@ OLD_UNIT_RELAY=pocketdesk-relay-derper
 OLD_BIN_CTRL=$PREFIX/bin/headscale
 OLD_BIN_RELAY=$PREFIX/bin/derper
 
+# 提示里写的命令：Docker 版换成 docker exec …
+CLI_CMD="sudo pocketdesk-relay"
 ADDRESS=""
+ADDRESS_CONFIRMED=0   # 换地址已经问过（address 命令、重新安装时问的），安装时不再提醒一遍
 CONTROL_PORT=50080
 RELAY_PORT=50443
 STUN_PORT=3478
@@ -71,6 +75,7 @@ load_env() {
 
 is_ipv4() { [[ $1 =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; }
 is_ipv6() { [[ $1 == *:* && $1 =~ ^[0-9a-fA-F:.]+$ ]]; }
+is_private4() { [[ $1 =~ ^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.) ]]; }
 # URL 里用的主机：IPv6 加方括号
 url_host() { if is_ipv6 "$1"; then printf '[%s]' "$1"; else printf '%s' "$1"; fi; }
 valid_port() { [[ $1 =~ ^[0-9]+$ ]] && [ "$1" -ge 1 ] && [ "$1" -le 65535 ]; }
@@ -483,20 +488,57 @@ installed_or_die() {
     load_env
 }
 
-# 问一句，回答 y 才继续；没有终端时（脚本里调用）要加 -y
-confirm() {
+# 问一句，回答 y 返回真；没有终端时返回假（照原样不改）
+ask() {
     local ans=""
-    ( exec </dev/tty ) 2>/dev/null || die "没有终端可以确认，确定要执行的话加 -y"
+    ( exec </dev/tty ) 2>/dev/null || return 1
     printf '%s [y/N] ' "$1" >/dev/tty
     read -r ans </dev/tty || true
     [[ $ans =~ ^[Yy] ]]
+}
+
+# 危险操作要确认：没有终端时（脚本里调用）要加 -y
+confirm() {
+    ( exec </dev/tty ) 2>/dev/null || die "没有终端可以确认，确定要执行的话加 -y"
+    ask "$1"
+}
+
+# 这台机器网卡上的地址，一行一个「v4|v6 地址」：去掉回环、容器、虚拟网桥、VPN，IPv6 只要公网的（2、3 开头），不要临时地址（会轮换）
+local_addrs() {
+    ip -o addr show scope global 2>/dev/null | awk '
+        $2 ~ /^(lo|docker|br-|veth|virbr|tailscale|cni|flannel|cali|kube|zt|wg|tun|utun)/ { next }
+        / temporary/ || / deprecated/ { next }
+        $3 == "inet"  { split($4, a, "/"); print "v4", a[1] }
+        $3 == "inet6" { split($4, a, "/"); if (a[1] ~ /^[23]/) print "v6", a[1] }'
+}
+has_local_addr() { local_addrs | awk '{ print $2 }' | grep -qixF -- "$1"; }
+
+# 重新安装时看地址还对不对：上次是公网 IPv4 就重新检测，变了问换不换（默认不换，换了服务器信息会变）；
+# 上次是 IPv6、局域网地址（自己选的）就只看这台机器上还有没有
+check_address() {
+    if is_ipv4 "$ADDRESS" && ! is_private4 "$ADDRESS"; then
+        step "检测公网 IP…"
+        local now
+        now=$(detect_address || true)
+        if [ -n "$now" ] && [ "$now" != "$ADDRESS" ]; then
+            warn "检测到的公网 IP 是 $now，上次安装时是 $ADDRESS"
+            if ask "改用 $now？改了之后服务器信息会变，已添加这个中继的电脑、手机要删掉后重新添加"; then
+                ADDRESS=$now
+                ADDRESS_CONFIRMED=1
+            else
+                echo "继续使用 $ADDRESS"
+            fi
+        fi
+    elif ! has_local_addr "$ADDRESS"; then
+        warn "这台机器上已经没有 $ADDRESS 这个地址，查看可用的地址：$CLI_CMD address"
+    fi
 }
 
 state_text() {
     case "$(systemctl is-active "$1" 2>/dev/null || true)" in
         active) echo "运行中" ;;
         activating) echo "正在启动" ;;
-        failed) echo "出错，查看日志：sudo pocketdesk-relay logs" ;;
+        failed) echo "出错，查看日志：$CLI_CMD logs" ;;
         *) echo "未运行" ;;
     esac
 }
@@ -508,10 +550,10 @@ cmd_install() {
     need_systemd
     command -v curl >/dev/null || die "缺少 curl"
     load_env
-    local old_address="$ADDRESS" old_control_port="$CONTROL_PORT"
+    local old_address="$ADDRESS" old_control_port="$CONTROL_PORT" address_given=0 fresh=0
     while [ $# -gt 0 ]; do
         case "$1" in
-            --address) ADDRESS=${2:-}; shift 2 ;;
+            --address) ADDRESS=${2:-}; address_given=1; shift 2 ;;
             --control-port) CONTROL_PORT=${2:-}; shift 2 ;;
             --relay-port) RELAY_PORT=${2:-}; shift 2 ;;
             --stun-port) STUN_PORT=${2:-}; shift 2 ;;
@@ -523,16 +565,21 @@ cmd_install() {
     [ "$CONTROL_PORT" != "$RELAY_PORT" ] || die "控制服务和中继不能用同一个端口"
 
     if [ -z "$ADDRESS" ]; then
+        fresh=1
         step "检测公网 IP…"
         ADDRESS=$(detect_address)
         [ -n "$ADDRESS" ] || die "检测不到公网 IP，用 --address <IP> 指定"
         ok "公网 IP：$ADDRESS（不对的话用 --address 重新运行）"
+    elif [ $address_given = 0 ] && [ -z "${PD_UPDATING:-}" ]; then
+        check_address
     fi
-    is_ipv4 "$ADDRESS" || is_ipv6 "$ADDRESS" || die "--address 要写成 IP（例如 39.96.58.55），暂不支持域名"
+    is_ipv4 "$ADDRESS" || is_ipv6 "$ADDRESS" || die "--address 要写成 IP（例如 203.0.113.10），暂不支持域名"
     local info_changed=0
     if [ -n "$old_address" ] && { [ "$old_address" != "$ADDRESS" ] || [ "$old_control_port" != "$CONTROL_PORT" ]; }; then
         info_changed=1
-        warn "地址或控制服务端口改了，服务器信息随之改变：已经添加过这个中继的电脑、手机要删掉后重新添加"
+        if [ $ADDRESS_CONFIRMED = 0 ]; then
+            warn "地址或控制服务端口改了，服务器信息随之改变：已经添加过这个中继的电脑、手机要删掉后重新添加"
+        fi
     fi
 
     systemctl stop $UNIT_CTRL $UNIT_RELAY 2>/dev/null || true
@@ -592,6 +639,10 @@ cmd_install() {
     echo "  TCP $CONTROL_PORT   TCP $RELAY_PORT   UDP $STUN_PORT"
     echo
     echo "以后用 pocketdesk-relay 命令管理，例如 sudo pocketdesk-relay status；全部命令：pocketdesk-relay help"
+    # 家里的网络多半在路由器后面，检测到的公网 IPv4 要做端口映射；有公网 IPv6 时往往更省事
+    if [ $fresh = 1 ] && local_addrs | grep -q '^v6 '; then
+        echo "这台机器还有公网 IPv6 地址，查看、切换：sudo pocketdesk-relay address"
+    fi
 }
 
 cmd_info() {
@@ -600,7 +651,7 @@ cmd_info() {
     [ -s "$APIKEY_FILE" ] || die "还没安装。安装：curl -fsSL $SCRIPT_URL | sudo bash"
     local pin tls admin host text qr
     pin=$(noise_key || true)
-    [ ${#pin} = 64 ] || die "读不到控制服务的公钥，查看运行状态：sudo pocketdesk-relay status"
+    [ ${#pin} = 64 ] || die "读不到控制服务的公钥，查看运行状态：$CLI_CMD status"
     tls=$(cert_fingerprint)
     admin=$(cat "$APIKEY_FILE")
     host="$(url_host "$ADDRESS"):$CONTROL_PORT"
@@ -638,18 +689,83 @@ cmd_status() {
     echo "  控制服务  $(state_text $UNIT_CTRL)"
     echo "  中继      $(state_text $UNIT_RELAY)"
     echo "  地址      $ADDRESS"
+    if { is_ipv6 "$ADDRESS" || is_private4 "$ADDRESS"; } && ! has_local_addr "$ADDRESS"; then
+        echo "            这台机器上已经没有这个地址，查看可用的地址：$CLI_CMD address"
+    fi
     echo "  端口      TCP $CONTROL_PORT、TCP $RELAY_PORT、UDP $STUN_PORT"
     if [ -n "$devices" ]; then echo "  设备      $devices"; fi
     echo
-    echo "服务器信息和二维码：sudo pocketdesk-relay info"
+    echo "服务器信息和二维码：$CLI_CMD info"
+}
+
+# 换地址。不带参数：列出当前地址和这台机器可用的地址；带 IP：确认后换过去（重新生成证书、重启，不重新下载编译）。
+# 换回原来用过的地址时沿用当时的证书，服务器信息和原来一样
+cmd_address() {
+    need_root
+    installed_or_die
+    local target="" yes=0 a
+    for a in "$@"; do
+        case "$a" in
+            -y|--yes) yes=1 ;;
+            -*) die "不认识的选项：$a（查看用法：pocketdesk-relay help）" ;;
+            *) target=$a ;;
+        esac
+    done
+    if [ -z "$target" ]; then
+        show_addresses
+        return
+    fi
+    is_ipv4 "$target" || is_ipv6 "$target" || die "地址要写成 IP（例如 203.0.113.10），暂不支持域名"
+    if [ "$target" = "$ADDRESS" ]; then
+        ok "已经在使用 $target"
+        return
+    fi
+    if [ $yes = 0 ]; then
+        confirm "换成 $target？服务器信息会变，已添加这个中继的电脑、手机要删掉后重新添加" || { echo "已取消"; exit 1; }
+    fi
+    ADDRESS_CONFIRMED=1
+    apply_address "$target"
+}
+
+# 换到这个地址：重新安装（重新生成证书、重启；Docker 版改成写设置后让容器里的程序重新加载）
+apply_address() { cmd_install --address "$1"; }
+
+# 当前地址和这台机器可用的地址
+show_addresses() {
+        bold "当前地址：$ADDRESS"
+        echo
+        echo "这台服务器可用的地址："
+        local pub kind addr shown=" "
+        pub=$(detect_address || true)
+        row() {   # 类型（按 9 列对齐，中文占 2 列） 地址 说明
+            local mark=""
+            [ "$2" = "$ADDRESS" ] && mark="（当前）"
+            printf '  %s  %-39s %s%s\n' "$1" "$2" "$3" "$mark"
+            shown="$shown$2 "
+        }
+        [ -n "$pub" ] && row "公网 IPv4" "$pub" "外网看到的出口地址。云服务器用它；在家里、公司要在路由器上把三个端口映射到这台机器"
+        while read -r kind addr; do
+            case " $shown " in *" $addr "*) continue ;; esac
+            if [ "$kind" = v6 ]; then
+                row "公网 IPv6" "$addr" "这台机器自己的地址，手机流量多数能连。路由器或安全组的防火墙要放行三个端口"
+            elif is_private4 "$addr"; then
+                row "局域网   " "$addr" "只有同一个局域网里的设备能连，测试用"
+            else
+                row "公网 IPv4" "$addr" "网卡上的公网地址"
+            fi
+        done < <(local_addrs)
+        case " $shown " in *" $ADDRESS "*) ;; *) echo "  （当前地址 $ADDRESS 不在上面）" ;; esac
+        echo
+        echo "换地址：$CLI_CMD address <IP>"
+        echo "换了之后服务器信息会变，已添加这个中继的电脑、手机要删掉后重新添加"
 }
 
 cmd_devices() {
     need_root
     installed_or_die
-    systemctl is-active -q $UNIT_CTRL || die "控制服务未运行，查看日志：sudo pocketdesk-relay logs"
+    systemctl is-active -q $UNIT_CTRL || die "控制服务未运行，查看日志：$CLI_CMD logs"
     local json
-    json=$(hs nodes list -o json 2>/dev/null) || die "读不到设备列表，查看日志：sudo pocketdesk-relay logs"
+    json=$(hs nodes list -o json 2>/dev/null) || die "读不到设备列表，查看日志：$CLI_CMD logs"
     # 只列用得上的几列；没有 python3 的系统显示控制服务自带的表
     if ! command -v python3 >/dev/null; then hs nodes list; return; fi
     python3 -c '
@@ -671,12 +787,19 @@ for r in rows: print("  ".join(pad(c, ws[i]) for i, c in enumerate(r)).rstrip())
 ' "$json"
 }
 
+# 两个程序自己打印的日志里有上游项目的名字和网址，显示前换成中性的说法（用户 2026-12-06 定：不出现那两个名字）
+log_filter() {
+    sed -u -E -e 's# *\([^)]*tailscale\.com[^)]*\)##g' -e 's#(https?://)?[^ ]*tailscale\.com[^ ]*##g' \
+        -e 's/DERPMap/relay map/g; s/DERP/relay/g; s/derper/relay-server/g' \
+        -e 's/[Hh]eadscale/control-server/g; s/[Tt]ailscale/relay/g'
+}
+
 cmd_logs() {
     need_root
     if [ "${1:-}" = "-f" ]; then
-        journalctl -u $UNIT_CTRL -u $UNIT_RELAY -n 50 -f
+        journalctl -u $UNIT_CTRL -u $UNIT_RELAY -n 50 -f | log_filter
     else
-        journalctl -u $UNIT_CTRL -u $UNIT_RELAY -n 200 --no-pager
+        journalctl -u $UNIT_CTRL -u $UNIT_RELAY -n 200 --no-pager | log_filter
     fi
 }
 
@@ -685,10 +808,10 @@ cmd_restart() {
     installed_or_die
     step "重启中继服务…"
     systemctl restart $UNIT_CTRL
-    wait_health || die "控制服务没有启动，查看日志：sudo pocketdesk-relay logs"
+    wait_health || die "控制服务没有启动，查看日志：$CLI_CMD logs"
     systemctl restart $UNIT_RELAY
     sleep 1
-    systemctl is-active -q $UNIT_RELAY || die "中继没有启动，查看日志：sudo pocketdesk-relay logs"
+    systemctl is-active -q $UNIT_RELAY || die "中继没有启动，查看日志：$CLI_CMD logs"
     ok "已重启，已连接的设备会自动重连"
 }
 
@@ -778,10 +901,11 @@ PocketDesk 中继服务 $RELAY_SCRIPT_VERSION
   status               运行状态、地址、端口、设备数
   info                 服务器信息和二维码（添加中继时用）
   devices              加入的设备
+  address [IP]         查看可用的地址；带 IP 换成这个地址（服务器信息会变）
   logs [-f]            最近的日志（-f 持续显示新日志）
   restart              重启中继服务
   update               更新到最新版本，服务器信息、设备不变
-  install [选项]       重新安装，可修改地址、端口
+  install [选项]       重新安装，可修改端口等选项
   uninstall            卸载，保留配置和数据（重新安装后服务器信息不变）
   uninstall --purge    彻底删除，不留任何文件（服务器信息作废）
   version              版本
@@ -799,6 +923,9 @@ PocketDesk 中继服务 $RELAY_SCRIPT_VERSION
 EOF
 }
 
+# Docker 镜像里的 pocketdesk-relay 引用这个文件时（PD_RELAY_LIB=1）只要上面的函数
+[ "${PD_RELAY_LIB:-0}" = 1 ] && return 0
+
 # 装成命令（pocketdesk-relay）时不带参数显示帮助；curl | bash、bash install.sh 不带参数是安装
 if [ $# -eq 0 ]; then
     if [ "$(basename -- "$0")" = "pocketdesk-relay" ]; then set -- help; else set -- install; fi
@@ -811,6 +938,7 @@ case "$cmd" in
     status) cmd_status ;;
     info) cmd_info ;;
     devices) cmd_devices ;;
+    address) cmd_address "$@" ;;
     logs) cmd_logs "$@" ;;
     restart) cmd_restart ;;
     uninstall) cmd_uninstall "$@" ;;
