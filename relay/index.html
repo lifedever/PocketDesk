@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.lifedever.com/PocketDesk/relay/">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
-<link rel="stylesheet" href="../assets/site.css?v=67f7ec15b4">
+<link rel="stylesheet" href="../assets/site.css?v=ed0be75230">
 <script>
   // 不支持 popover 的浏览器（旧版微信内置浏览器等）：语言下拉由 site.js 自己开关，先标出来，样式里一开始就收着
   if (!HTMLElement.prototype.hasOwnProperty('popover')) document.documentElement.classList.add('no-popover');
@@ -29,7 +29,7 @@
     if (!chosen && !zh && !/bot|crawl|spider/i.test(navigator.userAgent)) location.replace('../en/relay/' + location.hash);
   } catch {}
 </script>
-<script src="../assets/site.js?v=67f7ec15b4" defer></script>
+<script src="../assets/site.js?v=ed0be75230" defer></script>
 </head>
 <body>
 
@@ -91,10 +91,10 @@
       <div class="doc-callout note"><strong>提示</strong>管理命令和下面「常用命令」一样，把 sudo 换成 docker exec -it pocketdesk-relay，例如 docker exec -it pocketdesk-relay pocketdesk-relay status；更新用上面的命令。公网 IP 检测不对时，用环境变量 PD_ADDRESS 指定。配置和设备登记保存在数据卷 pocketdesk-relay 中，更新镜像、重建容器后服务器信息不变。</div>
 
       <h2 id="add"><span class="doc-step">3</span>添加到 PocketDesk</h2>
-      <div class="doc-table"><table><thead><tr><th>对象</th><th>操作</th></tr></thead><tbody><tr><td>电脑</td><td>PocketDesk 主界面 › 中继 › 添加中继，粘贴服务器信息。剪贴板中已有服务器信息时自动填入。</td></tr><tr><td>手机</td><td>已配对的手机下次连接电脑时自动同步，手机上不用添加。</td></tr><tr><td>多个中继</td><td>可在多台服务器上分别安装并全部添加。电脑同时连接所有中继，手机同一时间使用其中一个，在「设置 › 中继」或远程画面的快速面板中切换。</td></tr></tbody></table></div>
+      <div class="doc-table"><table><thead><tr><th>对象</th><th>操作</th></tr></thead><tbody><tr><td>电脑</td><td>在任意一台电脑上添加：PocketDesk 主界面 › 连接方式 › 添加中继，粘贴服务器信息。剪贴板中已有服务器信息时自动填入。</td></tr><tr><td>其他设备</td><td>「我的设备」里的其他设备自动同步，不需要再添加。</td></tr><tr><td>多个中继</td><td>可在多台服务器上分别安装并全部添加。电脑同时连接所有中继，手机同一时间使用其中一个，在「设置 › 中继」或远程画面的快速面板中切换。</td></tr></tbody></table></div>
 
       <h2 id="host">用电脑当中继</h2>
-      <p>没有云服务器时，可以用一台常开的电脑当中继：PocketDesk 主界面 › 中继 › 这台电脑当中继，填写对外地址后启动。启动后和云服务器上的中继一样，显示在手机的中继列表中。</p>
+      <p>没有云服务器时，可以用一台常开的电脑当中继：PocketDesk 主界面 › 连接方式 › 这台电脑当中继，填写对外地址后启动。启动后和云服务器上的中继一样，「我的设备」里的所有设备共用。</p>
       <ul class="doc-list"><li>对外地址二选一：公网 IPv4，在路由器上把三个端口映射到这台电脑；或这台电脑的公网 IPv6，在路由器的 IPv6 防火墙中放行这三个端口</li><li>当中继期间电脑不自动睡眠，显示器照常关闭</li><li>不适合经常带出门的笔记本电脑：换网络后对外地址会变，这种情况用云服务器</li></ul>
 
       <h2 id="commands">常用命令</h2>
@@ -108,14 +108,14 @@
       <div class="doc-code"><pre><code id="relay-purge">curl -fsSL https://www.lifedever.com/PocketDesk/relay/install.sh | sudo bash -s uninstall --purge</code></pre><button type="button" class="copy-btn" command="--copy" commandfor="relay-purge" data-copied-text="已拷贝" data-failed-text="拷贝失败">拷贝</button></div>
       <p>用 Docker 安装的：docker rm -f pocketdesk-relay 只删除容器、保留数据；彻底删除运行：</p>
       <div class="doc-code"><pre><code id="relay-docker-purge">docker rm -f pocketdesk-relay &amp;&amp; docker volume rm pocketdesk-relay &amp;&amp; docker rmi ghcr.io/lifedever/pocketdesk-relay</code></pre><button type="button" class="copy-btn" command="--copy" commandfor="relay-docker-purge" data-copied-text="已拷贝" data-failed-text="拷贝失败">拷贝</button></div>
-      <div class="doc-callout note"><strong>提示</strong>不再使用时，在云服务商控制台的安全组中关闭开放的三个端口，并在电脑和手机上移除这个中继。</div>
+      <div class="doc-callout note"><strong>提示</strong>不再使用时，在云服务商控制台的安全组中关闭开放的三个端口，并在 PocketDesk 中移除这个中继。</div>
 
       <h2 id="security">安全</h2>
       <p>中继服务部署在自己的服务器上，数据不经过 PocketDesk 或其他第三方的服务器。</p>
-      <ul class="doc-list"><li>画面、键鼠操作和文件在手机与电脑之间端到端加密，经服务器转发时服务器无法读取内容</li><li>服务器信息包含管理钥匙，不要发给他人。每台手机使用电脑为它单独生成的入网钥匙，在电脑上移除手机时这把钥匙同时失效</li><li>加入的设备之间只开放 PocketDesk 的连接端口，连接后还要核对配对时的证书</li><li>设备按公钥核对服务器身份，其他服务器无法冒充</li></ul>
+      <ul class="doc-list"><li>画面、键鼠操作和文件在手机与电脑之间端到端加密，经服务器转发时服务器无法读取内容</li><li>服务器信息包含管理钥匙，不要发给他人。设备从「我的设备」移除后，无法再使用这个中继</li><li>加入的设备之间只开放 PocketDesk 的连接端口，连接后还要核对配对时的证书</li><li>设备按公钥核对服务器身份，其他服务器无法冒充</li></ul>
 
       <h2 id="faq">常见问题</h2>
-      <h3>一定要部署中继服务吗？</h3><p>只在局域网使用时不需要。手机和电脑都装了 Tailscale App 时，不在同一个局域网也能通过它连接，PocketDesk 中显示为「其他网络」。</p><h3>需要域名和 HTTPS 证书吗？</h3><p>不需要。中继服务使用公网 IP 和安装时生成的自签证书，设备按服务器信息中的证书指纹和公钥核对。</p><h3>服务器公网 IP 变了怎么办？</h3><p>运行 sudo pocketdesk-relay address &lt;新 IP&gt;，然后在电脑和手机上移除这个中继，用新的服务器信息重新添加。重新运行安装命令时会检测公网 IP，有变化会提示。</p><h3>中继服务需要更新吗？</h3><p>运行 sudo pocketdesk-relay update 检查并更新到最新版本；用 Docker 安装的，运行 docker compose pull &amp;&amp; docker compose up -d。服务器信息和加入的设备不变，更新时中继服务重启几秒，已连接的设备自动重连。</p><h3>可以部署几个中继？</h3><p>数量不限。每台服务器安装一套，相互独立；一个中继不可用时，手机自动切换到另一个。</p><h3>需要 Docker 吗？</h3><p>不需要。安装脚本把两个程序安装为系统服务，开机自动启动，异常退出后自动重启。服务器装了 Docker 也可以用镜像运行，见「用 Docker 安装」。</p>
+      <h3>一定要部署中继服务吗？</h3><p>只在局域网使用时不需要。手机和电脑都装了 Tailscale App 时，不在同一个局域网也能通过它连接，PocketDesk 中显示为「其他网络」。</p><h3>需要域名和 HTTPS 证书吗？</h3><p>不需要。中继服务使用公网 IP 和安装时生成的自签证书，设备按服务器信息中的证书指纹和公钥核对。</p><h3>服务器公网 IP 变了怎么办？</h3><p>运行 sudo pocketdesk-relay address &lt;新 IP&gt;。服务器信息随之改变，在一台电脑上移除这个中继，用新的服务器信息重新添加。重新运行安装命令时会检测公网 IP，有变化会提示。</p><h3>中继服务需要更新吗？</h3><p>运行 sudo pocketdesk-relay update 检查并更新到最新版本；用 Docker 安装的，运行 docker compose pull &amp;&amp; docker compose up -d。服务器信息和加入的设备不变，更新时中继服务重启几秒，已连接的设备自动重连。</p><h3>可以部署几个中继？</h3><p>数量不限。每台服务器安装一套，相互独立；一个中继不可用时，手机自动切换到另一个。</p><h3>需要 Docker 吗？</h3><p>不需要。安装脚本把两个程序安装为系统服务，开机自动启动，异常退出后自动重启。服务器装了 Docker 也可以用镜像运行，见「用 Docker 安装」。</p>
 
       <p class="doc-back"><a href="../">返回首页<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
     </article>
