@@ -16,13 +16,13 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.lifedever.com/PocketDesk/en/">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
-<link rel="stylesheet" href="../assets/site.css?v=16ee7f6478">
+<link rel="stylesheet" href="../assets/site.css?v=52b535bdb2">
 <script>
   // 不支持 popover 的浏览器（旧版微信内置浏览器等）：语言下拉由 site.js 自己开关，先标出来，样式里一开始就收着
   if (!HTMLElement.prototype.hasOwnProperty('popover')) document.documentElement.classList.add('no-popover');
 </script>
 
-<script src="../assets/site.js?v=16ee7f6478" defer></script>
+<script src="../assets/site.js?v=52b535bdb2" defer></script>
 </head>
 <body>
 
@@ -54,10 +54,14 @@
       <h1>All your own devices,<br>managed in one place</h1>
       <p class="hero-desc">Add your phone, iPad and computers to My Devices, then view and control your computers from any of them. On the same local network they connect directly; on other networks, through a relay service you deploy yourself.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#download" data-download="mac" aria-disabled="true" data-label="Download for macOS"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Coming soon</span></a><a class="btn btn-primary" href="#download" data-download="windows" aria-disabled="true" data-label="Download for Windows"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Coming soon</span></a>
+        <div class="dl">
+          <a class="btn btn-primary dl-main" href="#download" aria-disabled="true" data-label-mac="Download for macOS" data-label-windows="Download for Windows"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Coming soon</span></a>
+          <button type="button" class="btn btn-primary dl-more" popovertarget="dl-menu-hero" aria-controls="dl-menu-hero" aria-expanded="false" aria-label="All Versions"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <ul id="dl-menu-hero" class="dl-menu" popover="auto"><li><a href="#download" data-download="mac" aria-disabled="true"><span class="dl-os">macOS</span><span class="dl-arch">Apple silicon</span><span class="dl-ver"></span></a></li><li><a href="#download" data-download="windows-x64" aria-disabled="true"><span class="dl-os">Windows</span><span class="dl-arch">x64</span><span class="dl-ver"></span></a></li><li><a href="#download" data-download="windows-arm64" aria-disabled="true"><span class="dl-os">Windows</span><span class="dl-arch">ARM64</span><span class="dl-ver"></span></a></li></ul>
+        </div>
         <a class="btn btn-ghost" href="#features">See features</a>
       </div>
-      <p class="req"><span>Apple silicon · macOS 14 or later</span><i></i><span>Windows 10 or 11<a class="req-arm" href="#download" data-download="windows-arm64" hidden>ARM64 version</a></span><i></i><span>iPhone &amp; iPad app not on the App Store yet</span></p>
+      <p class="req"><span>Apple silicon · macOS 14 or later</span><i></i><span>Windows 10 or 11</span><i></i><span>iPhone &amp; iPad app not on the App Store yet</span></p>
       <p class="wechat-tip" hidden>WeChat can’t download files. Tap ··· at the top right and open this page in your browser.</p>
     </div>
     <div class="wrap">
@@ -179,8 +183,12 @@
       <header class="section-head"><p class="eyebrow">Get started</p><h2>Join My Devices in three steps</h2></header>
       <ol class="steps"><li><span class="step-num">1</span><h3>Install PocketDesk on your computer</h3><p>Follow the guide to turn on Screen Recording and Accessibility. This computer becomes the first in My Devices.</p></li><li><span class="step-num">2</span><h3>Add your phone to My Devices</h3><p>Confirm your phone’s join request on your computer.</p></li><li><span class="step-num">3</span><h3>Add more devices</h3><p>When an iPad or another computer joins, confirm it on any device that’s already joined.</p></li></ol>
       <div class="start-cta">
-        <div class="start-actions"><a class="btn btn-primary" href="#download" data-download="mac" aria-disabled="true" data-label="Download for macOS"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Coming soon</span></a><a class="btn btn-primary" href="#download" data-download="windows" aria-disabled="true" data-label="Download for Windows"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Coming soon</span></a></div>
-        <p class="req"><span>Apple silicon · macOS 14 or later</span><i></i><span>Windows 10 or 11<a class="req-arm" href="#download" data-download="windows-arm64" hidden>ARM64 version</a></span><i></i><span>iPhone &amp; iPad app not on the App Store yet</span></p>
+        <div class="start-actions"><div class="dl">
+          <a class="btn btn-primary dl-main" href="#download" aria-disabled="true" data-label-mac="Download for macOS" data-label-windows="Download for Windows"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Coming soon</span></a>
+          <button type="button" class="btn btn-primary dl-more" popovertarget="dl-menu-start" aria-controls="dl-menu-start" aria-expanded="false" aria-label="All Versions"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <ul id="dl-menu-start" class="dl-menu" popover="auto"><li><a href="#download" data-download="mac" aria-disabled="true"><span class="dl-os">macOS</span><span class="dl-arch">Apple silicon</span><span class="dl-ver"></span></a></li><li><a href="#download" data-download="windows-x64" aria-disabled="true"><span class="dl-os">Windows</span><span class="dl-arch">x64</span><span class="dl-ver"></span></a></li><li><a href="#download" data-download="windows-arm64" aria-disabled="true"><span class="dl-os">Windows</span><span class="dl-arch">ARM64</span><span class="dl-ver"></span></a></li></ul>
+        </div></div>
+        <p class="req"><span>Apple silicon · macOS 14 or later</span><i></i><span>Windows 10 or 11</span><i></i><span>iPhone &amp; iPad app not on the App Store yet</span></p>
         <p class="wechat-tip" hidden>WeChat can’t download files. Tap ··· at the top right and open this page in your browser.</p>
         <details class="first-open">
           <summary>Can’t open it on macOS?<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>

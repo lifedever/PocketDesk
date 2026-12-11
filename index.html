@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.lifedever.com/PocketDesk/">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="assets/site.css?v=16ee7f6478">
+<link rel="stylesheet" href="assets/site.css?v=52b535bdb2">
 <script>
   // 不支持 popover 的浏览器（旧版微信内置浏览器等）：语言下拉由 site.js 自己开关，先标出来，样式里一开始就收着
   if (!HTMLElement.prototype.hasOwnProperty('popover')) document.documentElement.classList.add('no-popover');
@@ -29,7 +29,7 @@
     if (!chosen && !zh && !/bot|crawl|spider/i.test(navigator.userAgent)) location.replace('en/' + location.hash);
   } catch {}
 </script>
-<script src="assets/site.js?v=16ee7f6478" defer></script>
+<script src="assets/site.js?v=52b535bdb2" defer></script>
 </head>
 <body>
 
@@ -61,10 +61,14 @@
       <h1>集中管理<br>你自己的所有设备</h1>
       <p class="hero-desc">手机、平板和电脑加入「我的设备」后，在任意一台上查看和操作你的电脑。同一个局域网里直接连接，其他网络经你自己部署的中继服务连接。</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#download" data-download="mac" aria-disabled="true" data-label="下载 macOS 版"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>即将开放下载</span></a><a class="btn btn-primary" href="#download" data-download="windows" aria-disabled="true" data-label="下载 Windows 版"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>即将开放下载</span></a>
+        <div class="dl">
+          <a class="btn btn-primary dl-main" href="#download" aria-disabled="true" data-label-mac="下载 macOS 版" data-label-windows="下载 Windows 版"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>即将开放下载</span></a>
+          <button type="button" class="btn btn-primary dl-more" popovertarget="dl-menu-hero" aria-controls="dl-menu-hero" aria-expanded="false" aria-label="全部版本"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <ul id="dl-menu-hero" class="dl-menu" popover="auto"><li><a href="#download" data-download="mac" aria-disabled="true"><span class="dl-os">macOS</span><span class="dl-arch">Apple 芯片</span><span class="dl-ver"></span></a></li><li><a href="#download" data-download="windows-x64" aria-disabled="true"><span class="dl-os">Windows</span><span class="dl-arch">x64</span><span class="dl-ver"></span></a></li><li><a href="#download" data-download="windows-arm64" aria-disabled="true"><span class="dl-os">Windows</span><span class="dl-arch">ARM64</span><span class="dl-ver"></span></a></li></ul>
+        </div>
         <a class="btn btn-ghost" href="#features">了解功能</a>
       </div>
-      <p class="req"><span>Apple 芯片 · macOS 14 及以上</span><i></i><span>Windows 10、11<a class="req-arm" href="#download" data-download="windows-arm64" hidden>ARM64 版</a></span><i></i><span>iPhone、iPad 版尚未上架 App Store</span></p>
+      <p class="req"><span>Apple 芯片 · macOS 14 及以上</span><i></i><span>Windows 10、11</span><i></i><span>iPhone、iPad 版尚未上架 App Store</span></p>
       <p class="wechat-tip" hidden>微信里无法下载安装包，轻点右上角「…」，在浏览器中打开这个页面。</p>
     </div>
     <div class="wrap">
@@ -186,8 +190,12 @@
       <header class="section-head"><p class="eyebrow">开始使用</p><h2>三步加入「我的设备」</h2></header>
       <ol class="steps"><li><span class="step-num">1</span><h3>在电脑上安装 PocketDesk</h3><p>按引导开启屏幕录制和辅助功能权限，这台电脑成为「我的设备」里的第一台。</p></li><li><span class="step-num">2</span><h3>把手机加入「我的设备」</h3><p>在电脑上确认手机的加入请求。</p></li><li><span class="step-num">3</span><h3>加入更多设备</h3><p>iPad、其他电脑加入时，在任意一台已加入的设备上确认。</p></li></ol>
       <div class="start-cta">
-        <div class="start-actions"><a class="btn btn-primary" href="#download" data-download="mac" aria-disabled="true" data-label="下载 macOS 版"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>即将开放下载</span></a><a class="btn btn-primary" href="#download" data-download="windows" aria-disabled="true" data-label="下载 Windows 版"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>即将开放下载</span></a></div>
-        <p class="req"><span>Apple 芯片 · macOS 14 及以上</span><i></i><span>Windows 10、11<a class="req-arm" href="#download" data-download="windows-arm64" hidden>ARM64 版</a></span><i></i><span>iPhone、iPad 版尚未上架 App Store</span></p>
+        <div class="start-actions"><div class="dl">
+          <a class="btn btn-primary dl-main" href="#download" aria-disabled="true" data-label-mac="下载 macOS 版" data-label-windows="下载 Windows 版"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>即将开放下载</span></a>
+          <button type="button" class="btn btn-primary dl-more" popovertarget="dl-menu-start" aria-controls="dl-menu-start" aria-expanded="false" aria-label="全部版本"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <ul id="dl-menu-start" class="dl-menu" popover="auto"><li><a href="#download" data-download="mac" aria-disabled="true"><span class="dl-os">macOS</span><span class="dl-arch">Apple 芯片</span><span class="dl-ver"></span></a></li><li><a href="#download" data-download="windows-x64" aria-disabled="true"><span class="dl-os">Windows</span><span class="dl-arch">x64</span><span class="dl-ver"></span></a></li><li><a href="#download" data-download="windows-arm64" aria-disabled="true"><span class="dl-os">Windows</span><span class="dl-arch">ARM64</span><span class="dl-ver"></span></a></li></ul>
+        </div></div>
+        <p class="req"><span>Apple 芯片 · macOS 14 及以上</span><i></i><span>Windows 10、11</span><i></i><span>iPhone、iPad 版尚未上架 App Store</span></p>
         <p class="wechat-tip" hidden>微信里无法下载安装包，轻点右上角「…」，在浏览器中打开这个页面。</p>
         <details class="first-open">
           <summary>macOS 首次打不开？<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>

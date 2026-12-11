@@ -100,10 +100,35 @@ ul, ol { list-style: none; }
 .hero-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 36px; }
 .req { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin-top: 16px; color: var(--dim); font-size: 13.5px; }
 .req i { width: 3px; height: 3px; border-radius: 50%; background: var(--dim); }
-/* Windows 那一项后面的「ARM64 版」：Windows 版发布后才显示（site.js） */
 .start-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
-.req-arm { margin-left: 8px; color: var(--accent); text-decoration: none; }
-.req-arm:hover { text-decoration: underline; }
+/* 下载：一个分体按钮（template.mjs downloadButtons），左边下载这台电脑系统的版本，右边箭头展开全部版本。两半拼成一个按钮：
+   阴影放在外面这一层，两半各自只变底色、不上浮（只浮一半像断开了）。下拉的样子和语言下拉一样 */
+.dl { position: relative; display: inline-flex; border-radius: 12px; box-shadow: 0 1px 2px rgb(16 24 40 / .1), 0 8px 20px -10px rgb(16 24 40 / .45); }
+.dl .btn-primary { box-shadow: none; }
+.dl .btn-primary:hover { transform: none; }
+.dl-main { border-radius: 12px 0 0 12px; }
+.dl-more { width: 46px; padding: 0; border: 0; border-left: 1px solid rgb(255 255 255 / .3); border-radius: 0 12px 12px 0; font: inherit; cursor: pointer; }
+.dl-more svg { transition: transform .15s; }
+.dl-more[aria-expanded="true"] { background: var(--accent-hover); }
+.dl-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+/* 还没发过版（左边是灰的「即将开放下载」）：箭头也跟着灰，不然一半蓝一半灰 */
+.dl:has(.dl-main[aria-disabled="true"]) { box-shadow: none; }
+.dl:has(.dl-main[aria-disabled="true"]) .dl-more { background: var(--bg-soft); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); border-left-color: var(--line); }
+.dl-menu { min-width: 248px; margin: 0; padding: 6px; list-style: none; text-align: left; background: var(--bg); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px -12px rgb(16 24 40 / .28), 0 2px 6px rgb(16 24 40 / .06); }
+.dl-menu a { display: flex; align-items: baseline; gap: 8px; padding: 10px 12px; border-radius: 8px; color: var(--text); font-size: 14.5px; text-decoration: none; }
+.dl-menu a:hover, .dl-menu a:focus-visible { background: var(--bg-soft); color: var(--ink); }
+.dl-menu a[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+.dl-os { color: var(--ink); font-weight: 600; }
+.dl-arch { color: var(--muted); }
+.dl-ver { margin-left: auto; padding-left: 16px; color: var(--dim); font-size: 13px; font-variant-numeric: tabular-nums; }
+/* popover 默认居中铺在视口中间：清掉，按箭头放（锚点定位：在箭头下面、右边对齐，放不下就翻到上面；不支持时 site.js 写 top / right） */
+.dl-menu[popover] { position: fixed; inset: auto; }
+@supports (position-area: block-end) {
+  .dl-menu[popover] { position-area: block-end span-inline-start; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; margin-block: 8px; }
+}
+.no-popover .dl-menu { display: none; position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; }
+.no-popover .dl-menu.is-open { display: block; }
 .wechat-tip { margin-top: 10px; color: var(--accent); font-size: 14px; }
 .wechat-tip[hidden] { display: none; }
 
