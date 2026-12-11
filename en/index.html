@@ -6,23 +6,23 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <title>PocketDesk — All your own devices, managed in one place</title>
-<meta name="description" content="Manage your own computers, phones and iPads in one place. View and control your computers from any of your devices, or from another computer. No account, and nothing goes through PocketDesk servers.">
+<meta name="description" content="Manage your own computers, phones and iPads in one place. View and control your computers from any of your devices. No account, and nothing goes through PocketDesk servers.">
 <link rel="canonical" href="https://www.lifedever.com/PocketDesk/en/">
 <link rel="alternate" hreflang="zh-Hans" href="https://www.lifedever.com/PocketDesk/">
 <link rel="alternate" hreflang="en" href="https://www.lifedever.com/PocketDesk/en/">
 <link rel="alternate" hreflang="x-default" href="https://www.lifedever.com/PocketDesk/">
 <meta property="og:title" content="PocketDesk — All your own devices, managed in one place">
-<meta property="og:description" content="Manage your own computers, phones and iPads in one place. View and control your computers from any of your devices, or from another computer. No account, and nothing goes through PocketDesk servers.">
+<meta property="og:description" content="Manage your own computers, phones and iPads in one place. View and control your computers from any of your devices. No account, and nothing goes through PocketDesk servers.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.lifedever.com/PocketDesk/en/">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
-<link rel="stylesheet" href="../assets/site.css?v=ed0be75230">
+<link rel="stylesheet" href="../assets/site.css?v=16ee7f6478">
 <script>
   // 不支持 popover 的浏览器（旧版微信内置浏览器等）：语言下拉由 site.js 自己开关，先标出来，样式里一开始就收着
   if (!HTMLElement.prototype.hasOwnProperty('popover')) document.documentElement.classList.add('no-popover');
 </script>
 
-<script src="../assets/site.js?v=ed0be75230" defer></script>
+<script src="../assets/site.js?v=16ee7f6478" defer></script>
 </head>
 <body>
 
@@ -50,14 +50,14 @@
 <main id="top">
   <section class="hero">
     <div class="wrap hero-text">
-      <span class="badge"><span class="badge-dot"></span>Mac + iPhone<span class="badge-version" data-version></span></span>
+      <span class="badge"><span class="badge-dot"></span>Mac + Windows + iPhone</span>
       <h1>All your own devices,<br>managed in one place</h1>
       <p class="hero-desc">Add your phone, iPad and computers to My Devices, then view and control your computers from any of them. On the same local network they connect directly; on other networks, through a relay service you deploy yourself.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#download" data-download aria-disabled="true" data-label="Download for macOS"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Coming soon</span></a>
+        <a class="btn btn-primary" href="#download" data-download="mac" aria-disabled="true" data-label="Download for macOS"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Coming soon</span></a><a class="btn btn-primary" href="#download" data-download="windows" aria-disabled="true" data-label="Download for Windows"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Coming soon</span></a>
         <a class="btn btn-ghost" href="#features">See features</a>
       </div>
-      <p class="req"><span>Apple silicon · macOS 14 or later</span><i></i><span>Windows version coming soon</span><i></i><span>iPhone &amp; iPad app not on the App Store yet</span></p>
+      <p class="req"><span>Apple silicon · macOS 14 or later</span><i></i><span>Windows 10 or 11<a class="req-arm" href="#download" data-download="windows-arm64" hidden>ARM64 version</a></span><i></i><span>iPhone &amp; iPad app not on the App Store yet</span></p>
       <p class="wechat-tip" hidden>WeChat can’t download files. Tap ··· at the top right and open this page in your browser.</p>
     </div>
     <div class="wrap">
@@ -75,7 +75,7 @@
   <section class="devices" id="features">
     <div class="wrap">
       <header class="section-head"><p class="eyebrow">My Devices</p><h2>Computers, phones, iPads,<br>in one list</h2><p class="section-desc">Every device shows the same My Devices list: which ones are online, how they connect, and which one is in control. There’s no account. The list is stored only on your devices.</p></header>
-      <ul class="devices-grid"><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="10" height="18" rx="2"/><path d="M8 17.5h.01M19 9v6M16 12h6"/></svg></span><h3>Join</h3><p>A new device needs to be confirmed on a device that’s already joined.</p></li><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="10" height="18" rx="2"/><path d="M8 17.5h.01M16 12h6"/></svg></span><h3>Remove</h3><p>Once a device is removed from My Devices, none of your devices accept it. If your phone is lost, remove it from any device.</p></li><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="18" height="7" rx="1.8"/><rect x="3" y="13.5" width="18" height="7" rx="1.8"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></svg></span><h3>Relay</h3><p>Add a relay service on one computer and all your devices share it.</p></li><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="5"/><circle cx="16.5" cy="12" r="2.6" fill="currentColor"/></svg></span><h3>Allow control</h3><p>Each computer has its own setting for whether other devices can control it. A work computer can be used only to control others.</p></li></ul>
+      <ul class="devices-grid"><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="10" height="18" rx="2"/><path d="M8 17.5h.01M19 9v6M16 12h6"/></svg></span><h3>Join</h3><p>A new device needs to be confirmed on a device that’s already joined.</p></li><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="10" height="18" rx="2"/><path d="M8 17.5h.01M16 12h6"/></svg></span><h3>Remove</h3><p>Once a device is removed from My Devices, none of your devices accept it. If your phone is lost, remove it from any device.</p></li><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="18" height="7" rx="1.8"/><rect x="3" y="13.5" width="18" height="7" rx="1.8"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></svg></span><h3>Relay</h3><p>Add a relay service on one computer and all your devices share it.</p></li><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="5"/><circle cx="16.5" cy="12" r="2.6" fill="currentColor"/></svg></span><h3>Allow control</h3><p>Each computer has its own setting for whether other devices can control it.</p></li></ul>
     </div>
   </section>
   <section class="chapter" id="precise">
@@ -138,22 +138,7 @@
       </div>
     </div>
   </section>
-  <section class="chapter" id="computer">
-    <div class="wrap chapter-grid">
-      <div class="chapter-text">
-        <p class="eyebrow">Computer to computer</p>
-        <h2>Switch computers,<br>keep going</h2>
-        <p class="chapter-desc">Use your home computer from your work computer. Either one can be a Mac or a Windows PC. Key mapping matches Parallels Desktop.</p>
-        <ul class="points"><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7.5 14h9"/></svg></span><div><strong>Keyboard capture</strong><span>While the window is in front, system shortcuts like ⌘Tab and ⌘Space go to the other computer</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/></svg></span><div><strong>Key mapping</strong><span>When a Mac controls Windows, ⌘C, ⌘V and ⌘Tab become their Windows equivalents</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></span><div><strong>Drag files</strong><span>Drag files into the window to send them, or out of it to save them on this computer</span></div></li></ul>
-        
-      </div>
-      <div class="panel tint-sand has-laptop">
-        <div class="laptop"><div class="lid"><div class="screen"><img class="wall" src="../assets/wallpaper.svg" alt="" loading="lazy"><span class="soon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>Screen recording coming soon</span></div></div><div class="base"></div></div>
-        
-      </div>
-    </div>
-  </section>
-  <section class="chapter flip" id="connect">
+  <section class="chapter" id="connect">
     <div class="wrap chapter-grid">
       <div class="chapter-text">
         <p class="eyebrow">Connection</p>
@@ -194,17 +179,21 @@
       <header class="section-head"><p class="eyebrow">Get started</p><h2>Join My Devices in three steps</h2></header>
       <ol class="steps"><li><span class="step-num">1</span><h3>Install PocketDesk on your computer</h3><p>Follow the guide to turn on Screen Recording and Accessibility. This computer becomes the first in My Devices.</p></li><li><span class="step-num">2</span><h3>Add your phone to My Devices</h3><p>Confirm your phone’s join request on your computer.</p></li><li><span class="step-num">3</span><h3>Add more devices</h3><p>When an iPad or another computer joins, confirm it on any device that’s already joined.</p></li></ol>
       <div class="start-cta">
-        <a class="btn btn-primary" href="#download" data-download aria-disabled="true" data-label="Download for macOS"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Coming soon</span></a>
-        <p class="req"><span>Apple silicon · macOS 14 or later</span><i></i><span>Windows version coming soon</span><i></i><span>iPhone &amp; iPad app not on the App Store yet</span></p>
+        <div class="start-actions"><a class="btn btn-primary" href="#download" data-download="mac" aria-disabled="true" data-label="Download for macOS"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Coming soon</span></a><a class="btn btn-primary" href="#download" data-download="windows" aria-disabled="true" data-label="Download for Windows"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Coming soon</span></a></div>
+        <p class="req"><span>Apple silicon · macOS 14 or later</span><i></i><span>Windows 10 or 11<a class="req-arm" href="#download" data-download="windows-arm64" hidden>ARM64 version</a></span><i></i><span>iPhone &amp; iPad app not on the App Store yet</span></p>
         <p class="wechat-tip" hidden>WeChat can’t download files. Tap ··· at the top right and open this page in your browser.</p>
         <details class="first-open">
-          <summary>Can’t open it the first time?<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <summary>Can’t open it on macOS?<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
           <p>PocketDesk isn’t notarized yet, so macOS may block it. Run this line in Terminal:</p>
           <div class="cmd">
             <code id="first-open-cmd">xattr -cr /Applications/PocketDesk.app</code>
             <button type="button" class="copy-btn" command="--copy" commandfor="first-open-cmd" data-copied-text="Copied" data-failed-text="Couldn’t copy">Copy</button>
           </div>
           <p>Or: System Settings → Privacy &amp; Security → scroll down to PocketDesk → Open Anyway.</p>
+        </details>
+        <details class="first-open">
+          <summary>Windows says “Windows protected your PC”?<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p>The Windows installer isn’t code-signed yet, so SmartScreen may block it. Click More info, then Run anyway.</p>
         </details>
       </div>
     </div>
@@ -214,7 +203,7 @@
     <div class="wrap faq-wrap">
       <h2>FAQ</h2>
       <div class="faq-list">
-        <details name="faq"><summary>What do I need?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>A Mac with Apple silicon running macOS 14 or later (a Windows version is coming soon), and an iPhone or iPad running iOS 18 or later.</p></details>
+        <details name="faq"><summary>What do I need?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>A Mac with Apple silicon running macOS 14 or later, or a PC running Windows 10 or 11 (x64 or ARM64), and an iPhone or iPad running iOS 18 or later.</p></details>
         <details name="faq"><summary>Can other people connect to my computer?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>No. Only devices in My Devices can connect, and a new device needs to be confirmed on one that’s already joined. PocketDesk has no device IDs or access passwords, so strangers can’t connect with a code.</p></details>
         <details name="faq"><summary>What if I lose my phone?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>On any device that’s already joined, remove it from My Devices.</p></details>
         <details name="faq"><summary>Can I use it away from home?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>Yes. The relay service runs on your own cloud server and installs with one command. Add it on one computer and all your devices share it. A computer that’s always on and reachable from outside can also be the relay.</p></details>

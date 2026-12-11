@@ -100,6 +100,10 @@ ul, ol { list-style: none; }
 .hero-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 36px; }
 .req { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin-top: 16px; color: var(--dim); font-size: 13.5px; }
 .req i { width: 3px; height: 3px; border-radius: 50%; background: var(--dim); }
+/* Windows 那一项后面的「ARM64 版」：Windows 版发布后才显示（site.js） */
+.start-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.req-arm { margin-left: 8px; color: var(--accent); text-decoration: none; }
+.req-arm:hover { text-decoration: underline; }
 .wechat-tip { margin-top: 10px; color: var(--accent); font-size: 14px; }
 .wechat-tip[hidden] { display: none; }
 

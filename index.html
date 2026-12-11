@@ -6,17 +6,17 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <title>PocketDesk — 集中管理你自己的设备</title>
-<meta name="description" content="集中管理你自己的电脑、手机和平板。在任意一台设备上查看和操作你的电脑，也可以用另一台电脑控制。没有账号，不经过 PocketDesk 的服务器。">
+<meta name="description" content="集中管理你自己的电脑、手机和平板。在任意一台设备上查看和操作你的电脑。没有账号，不经过 PocketDesk 的服务器。">
 <link rel="canonical" href="https://www.lifedever.com/PocketDesk/">
 <link rel="alternate" hreflang="zh-Hans" href="https://www.lifedever.com/PocketDesk/">
 <link rel="alternate" hreflang="en" href="https://www.lifedever.com/PocketDesk/en/">
 <link rel="alternate" hreflang="x-default" href="https://www.lifedever.com/PocketDesk/">
 <meta property="og:title" content="PocketDesk — 集中管理你自己的设备">
-<meta property="og:description" content="集中管理你自己的电脑、手机和平板。在任意一台设备上查看和操作你的电脑，也可以用另一台电脑控制。没有账号，不经过 PocketDesk 的服务器。">
+<meta property="og:description" content="集中管理你自己的电脑、手机和平板。在任意一台设备上查看和操作你的电脑。没有账号，不经过 PocketDesk 的服务器。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.lifedever.com/PocketDesk/">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="assets/site.css?v=ed0be75230">
+<link rel="stylesheet" href="assets/site.css?v=16ee7f6478">
 <script>
   // 不支持 popover 的浏览器（旧版微信内置浏览器等）：语言下拉由 site.js 自己开关，先标出来，样式里一开始就收着
   if (!HTMLElement.prototype.hasOwnProperty('popover')) document.documentElement.classList.add('no-popover');
@@ -29,7 +29,7 @@
     if (!chosen && !zh && !/bot|crawl|spider/i.test(navigator.userAgent)) location.replace('en/' + location.hash);
   } catch {}
 </script>
-<script src="assets/site.js?v=ed0be75230" defer></script>
+<script src="assets/site.js?v=16ee7f6478" defer></script>
 </head>
 <body>
 
@@ -57,14 +57,14 @@
 <main id="top">
   <section class="hero">
     <div class="wrap hero-text">
-      <span class="badge"><span class="badge-dot"></span>Mac + iPhone<span class="badge-version" data-version></span></span>
+      <span class="badge"><span class="badge-dot"></span>Mac + Windows + iPhone</span>
       <h1>集中管理<br>你自己的所有设备</h1>
       <p class="hero-desc">手机、平板和电脑加入「我的设备」后，在任意一台上查看和操作你的电脑。同一个局域网里直接连接，其他网络经你自己部署的中继服务连接。</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#download" data-download aria-disabled="true" data-label="下载 macOS 版"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>即将开放下载</span></a>
+        <a class="btn btn-primary" href="#download" data-download="mac" aria-disabled="true" data-label="下载 macOS 版"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>即将开放下载</span></a><a class="btn btn-primary" href="#download" data-download="windows" aria-disabled="true" data-label="下载 Windows 版"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>即将开放下载</span></a>
         <a class="btn btn-ghost" href="#features">了解功能</a>
       </div>
-      <p class="req"><span>Apple 芯片 · macOS 14 及以上</span><i></i><span>Windows 版即将推出</span><i></i><span>iPhone、iPad 版尚未上架 App Store</span></p>
+      <p class="req"><span>Apple 芯片 · macOS 14 及以上</span><i></i><span>Windows 10、11<a class="req-arm" href="#download" data-download="windows-arm64" hidden>ARM64 版</a></span><i></i><span>iPhone、iPad 版尚未上架 App Store</span></p>
       <p class="wechat-tip" hidden>微信里无法下载安装包，轻点右上角「…」，在浏览器中打开这个页面。</p>
     </div>
     <div class="wrap">
@@ -82,7 +82,7 @@
   <section class="devices" id="features">
     <div class="wrap">
       <header class="section-head"><p class="eyebrow">我的设备</p><h2>电脑、手机、平板，<br>在同一个列表里</h2><p class="section-desc">每台设备上看到的是同一份「我的设备」：哪台在线、经哪种方式连接、哪台正在控制。没有账号，列表只保存在你的设备上。</p></header>
-      <ul class="devices-grid"><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="10" height="18" rx="2"/><path d="M8 17.5h.01M19 9v6M16 12h6"/></svg></span><h3>加入</h3><p>新设备加入时，需要在一台已加入的设备上确认。</p></li><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="10" height="18" rx="2"/><path d="M8 17.5h.01M16 12h6"/></svg></span><h3>移除</h3><p>设备从「我的设备」移除后，所有设备都不再信任它。手机丢失时，在任意一台设备上移除。</p></li><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="18" height="7" rx="1.8"/><rect x="3" y="13.5" width="18" height="7" rx="1.8"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></svg></span><h3>中继</h3><p>中继服务在一台电脑上添加，所有设备共用。</p></li><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="5"/><circle cx="16.5" cy="12" r="2.6" fill="currentColor"/></svg></span><h3>允许控制</h3><p>每台电脑单独设置是否允许其他设备控制它。公司的电脑可以只用来控制其他电脑。</p></li></ul>
+      <ul class="devices-grid"><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="10" height="18" rx="2"/><path d="M8 17.5h.01M19 9v6M16 12h6"/></svg></span><h3>加入</h3><p>新设备加入时，需要在一台已加入的设备上确认。</p></li><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="10" height="18" rx="2"/><path d="M8 17.5h.01M16 12h6"/></svg></span><h3>移除</h3><p>设备从「我的设备」移除后，所有设备都不再信任它。手机丢失时，在任意一台设备上移除。</p></li><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="18" height="7" rx="1.8"/><rect x="3" y="13.5" width="18" height="7" rx="1.8"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></svg></span><h3>中继</h3><p>中继服务在一台电脑上添加，所有设备共用。</p></li><li><span class="more-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="5"/><circle cx="16.5" cy="12" r="2.6" fill="currentColor"/></svg></span><h3>允许控制</h3><p>每台电脑单独设置是否允许其他设备控制它。</p></li></ul>
     </div>
   </section>
   <section class="chapter" id="precise">
@@ -145,22 +145,7 @@
       </div>
     </div>
   </section>
-  <section class="chapter" id="computer">
-    <div class="wrap chapter-grid">
-      <div class="chapter-text">
-        <p class="eyebrow">电脑控制电脑</p>
-        <h2>换一台电脑，<br>也能接着用</h2>
-        <p class="chapter-desc">在公司的电脑上操作家里的电脑。两台电脑可以是 Mac，也可以是 Windows。按键映射和 Parallels Desktop 一致。</p>
-        <ul class="points"><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7.5 14h9"/></svg></span><div><strong>键盘接管</strong><span>窗口在前台时，⌘Tab、⌘空格这类系统快捷键也发给对方</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/></svg></span><div><strong>按键映射</strong><span>Mac 控制 Windows 时，⌘C、⌘V、⌘Tab 换成 Windows 的快捷键</span></div></li><li><span class="point-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></span><div><strong>拖移文件</strong><span>把文件拖进窗口传给对方，从窗口里拖出来存到这台电脑</span></div></li></ul>
-        
-      </div>
-      <div class="panel tint-sand has-laptop">
-        <div class="laptop"><div class="lid"><div class="screen"><img class="wall" src="assets/wallpaper.svg" alt="" loading="lazy"><span class="soon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>演示录屏即将上线</span></div></div><div class="base"></div></div>
-        
-      </div>
-    </div>
-  </section>
-  <section class="chapter flip" id="connect">
+  <section class="chapter" id="connect">
     <div class="wrap chapter-grid">
       <div class="chapter-text">
         <p class="eyebrow">连接</p>
@@ -201,17 +186,21 @@
       <header class="section-head"><p class="eyebrow">开始使用</p><h2>三步加入「我的设备」</h2></header>
       <ol class="steps"><li><span class="step-num">1</span><h3>在电脑上安装 PocketDesk</h3><p>按引导开启屏幕录制和辅助功能权限，这台电脑成为「我的设备」里的第一台。</p></li><li><span class="step-num">2</span><h3>把手机加入「我的设备」</h3><p>在电脑上确认手机的加入请求。</p></li><li><span class="step-num">3</span><h3>加入更多设备</h3><p>iPad、其他电脑加入时，在任意一台已加入的设备上确认。</p></li></ol>
       <div class="start-cta">
-        <a class="btn btn-primary" href="#download" data-download aria-disabled="true" data-label="下载 macOS 版"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>即将开放下载</span></a>
-        <p class="req"><span>Apple 芯片 · macOS 14 及以上</span><i></i><span>Windows 版即将推出</span><i></i><span>iPhone、iPad 版尚未上架 App Store</span></p>
+        <div class="start-actions"><a class="btn btn-primary" href="#download" data-download="mac" aria-disabled="true" data-label="下载 macOS 版"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>即将开放下载</span></a><a class="btn btn-primary" href="#download" data-download="windows" aria-disabled="true" data-label="下载 Windows 版"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>即将开放下载</span></a></div>
+        <p class="req"><span>Apple 芯片 · macOS 14 及以上</span><i></i><span>Windows 10、11<a class="req-arm" href="#download" data-download="windows-arm64" hidden>ARM64 版</a></span><i></i><span>iPhone、iPad 版尚未上架 App Store</span></p>
         <p class="wechat-tip" hidden>微信里无法下载安装包，轻点右上角「…」，在浏览器中打开这个页面。</p>
         <details class="first-open">
-          <summary>首次打不开？<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <summary>macOS 首次打不开？<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
           <p>PocketDesk 暂未做苹果公证，macOS 可能会拦截。在「终端」里运行下面这行：</p>
           <div class="cmd">
             <code id="first-open-cmd">xattr -cr /Applications/PocketDesk.app</code>
             <button type="button" class="copy-btn" command="--copy" commandfor="first-open-cmd" data-copied-text="已拷贝" data-failed-text="拷贝失败">拷贝</button>
           </div>
           <p>或：系统设置 → 隐私与安全性 → 下滑找到 PocketDesk → 仍要打开。</p>
+        </details>
+        <details class="first-open">
+          <summary>Windows 提示「已保护你的电脑」？<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <p>PocketDesk 的 Windows 安装包暂未做代码签名，SmartScreen 可能会拦截。点「更多信息」，再点「仍要运行」。</p>
         </details>
       </div>
     </div>
@@ -221,7 +210,7 @@
     <div class="wrap faq-wrap">
       <h2>常见问题</h2>
       <div class="faq-list">
-        <details name="faq"><summary>需要什么设备？<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>电脑：Apple 芯片的 Mac，macOS 14 及以上；Windows 版即将推出。手机：iPhone 或 iPad，iOS 18 及以上。</p></details>
+        <details name="faq"><summary>需要什么设备？<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>电脑：Apple 芯片的 Mac，macOS 14 及以上；或 Windows 10、11 的电脑（x64、ARM64）。手机：iPhone 或 iPad，iOS 18 及以上。</p></details>
         <details name="faq"><summary>别人能连上我的电脑吗？<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>不能。只有「我的设备」里的设备能连接，新设备加入时，需要在已加入的设备上确认。PocketDesk 没有设备号和访问密码，陌生人无法用号码连接你的电脑。</p></details>
         <details name="faq"><summary>手机丢了怎么办？<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>在任意一台已加入的设备上，把它从「我的设备」移除。</p></details>
         <details name="faq"><summary>在外面能用吗？<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>能。中继服务部署在自己的云服务器上，一行命令安装。中继服务在一台电脑上添加，所有设备共用。一直开着、能从外面访问的电脑也可以当中继。</p></details>

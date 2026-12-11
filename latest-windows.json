@@ -1,0 +1,20 @@
+{
+  "version": "0.1.1",
+  "notes_zh": "- **新增** Windows 版：支持 Windows 10、11，x64 和 ARM64 电脑\n- **新增** 在 iPhone、iPad 上查看和操作这台电脑，锁屏、UAC 确认框和以管理员身份运行的窗口也能操作\n- **新增** 我的设备：手机、平板和电脑加入一次，所有设备都能互相连接；在任意一台上添加、移除设备\n- **新增** 中继：不在同一个局域网时经你自己部署的中继服务连接；这台电脑也可以当中继\n- **新增** 终端、文件管理、剪贴板同步、声音\n- **新增** 远程结束后锁屏，等待时间可选\n- **新增** 自动检查更新，可在设置中打开自动安装",
+  "downloads": {
+    "x64": "https://www.lifedever.com/PocketDesk/downloads/PocketDesk-0.1.1-windows-x64-setup.exe",
+    "arm64": "https://www.lifedever.com/PocketDesk/downloads/PocketDesk-0.1.1-windows-arm64-setup.exe"
+  },
+  "checksums": {
+    "x64": {
+      "url": "https://www.lifedever.com/PocketDesk/downloads/PocketDesk-0.1.1-windows-x64-setup.exe",
+      "size": 32721932,
+      "sha256": "4aee37e8b83f98da03c4631fb92fb2f449de42ddd1bf261edf520fb7a4e90afc"
+    },
+    "arm64": {
+      "url": "https://www.lifedever.com/PocketDesk/downloads/PocketDesk-0.1.1-windows-arm64-setup.exe",
+      "size": 28126044,
+      "sha256": "9bd431a54c4f29999269273c51c0ac71c7470f86f3e0905b4b4058c8607cce0f"
+    }
+  }
+}

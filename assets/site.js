@@ -46,14 +46,45 @@ fetch(new URL(`latest.json?t=${Date.now()}`, base), { cache: 'no-store' })
     if (!info?.version) return
     for (const el of document.querySelectorAll('[data-version]')) el.textContent = `v${info.version}`
     const entry = info.checksums?.arm64 ?? (info.downloads?.arm64 ? { url: info.downloads.arm64 } : null)
-    if (!entry?.url) return
-    for (const a of document.querySelectorAll('[data-download]')) {
-      a.href = new URL(entry.url, base).href
-      a.removeAttribute('aria-disabled')
-      a.querySelector('span').textContent = a.dataset.label
-    }
+    if (entry?.url) for (const a of document.querySelectorAll('[data-download="mac"]')) enable(a, entry.url)
   })
   .catch(() => {})
+
+function enable(a, url) {
+  a.href = new URL(url, base).href
+  a.removeAttribute('aria-disabled')
+  a.hidden = false
+  const label = a.querySelector('span')
+  if (label && a.dataset.label) label.textContent = a.dataset.label
+}
+
+// Windows 版（2026-12-11 起）：读 latest-windows.json，x64、ARM64 两个包。Chrome、Edge 能读出电脑架构，ARM 电脑的主按钮直接给 ARM64 包；
+// 读不出（Firefox 等）给 x64，系统要求那一行另有「ARM64 版」链接
+fetch(new URL(`latest-windows.json?t=${Date.now()}`, base), { cache: 'no-store' })
+  .then((r) => (r.ok ? r.json() : null))
+  .then(async (info) => {
+    const x64 = info?.checksums?.x64?.url
+    const arm = info?.checksums?.arm64?.url
+    if (!x64) return
+    // 只在 Windows 上按架构选：在 Mac（Apple 芯片也是 arm）上看官网、给别的电脑下载 Windows 版时要的是 x64
+    let isArm = false
+    if (/Windows/i.test(navigator.userAgent)) {
+      try {
+        isArm = (await navigator.userAgentData?.getHighEntropyValues(['architecture']))?.architecture === 'arm'
+      } catch {}
+    }
+    for (const a of document.querySelectorAll('[data-download="windows"]')) enable(a, isArm && arm ? arm : x64)
+    if (arm) for (const a of document.querySelectorAll('[data-download="windows-arm64"]')) enable(a, arm)
+  })
+  .catch(() => {})
+
+// 在 Windows 上打开：Windows 的下载按钮排前面
+if (/Windows/i.test(navigator.userAgent)) {
+  for (const win of document.querySelectorAll('a[data-download="windows"]')) {
+    const mac = win.parentElement?.querySelector('a[data-download="mac"]')
+    if (mac) win.after(mac)
+  }
+}
 
 // 微信内置浏览器不能下载安装包：下载按钮下面提示到浏览器里打开
 if (/MicroMessenger/i.test(navigator.userAgent)) for (const tip of document.querySelectorAll('.wechat-tip')) tip.hidden = false
